@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>그림자 경계 | 3차 발표</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#070b14;color:#f8fafc;font-family:"Malgun Gothic",sans-serif}
+    main{max-width:1280px;margin:auto;padding:28px}
+    .slide{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:min(720px,calc(100vh - 110px));aspect-ratio:16/9;margin:0 auto 28px;padding:7%;overflow:hidden;border:1px solid #26354d;border-radius:16px;background:linear-gradient(140deg,#111c2f,#0b1220)}
+    .eyebrow{color:#93c5fd;letter-spacing:.12em;font-size:14px}
+    h1{font-size:clamp(34px,5vw,68px);margin:14px 0}
+    h2{font-size:clamp(26px,3vw,42px);margin:0 0 14px}
+    p,li{font-size:clamp(16px,1.8vw,23px);line-height:1.55;color:#dbeafe}
+    .outline,.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}
+    .grid.two{grid-template-columns:repeat(2,1fr)}
+    .card{padding:20px;border:1px solid #334155;border-radius:12px;background:#17243a}
+    .card strong{display:block;color:#93c5fd;font-size:18px;margin-bottom:12px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:10px 0 12px}
+    .stat{padding:13px;border-radius:10px;background:#17243a;color:#bfdbfe}
+    .stat b{display:block;font-size:clamp(19px,2.4vw,32px);color:#fff;margin-top:5px}
+    .chart{display:flex;align-items:flex-end;gap:3px;height:145px;min-width:800px;border-bottom:1px solid #64748b}
+    .chart-wrap{overflow-x:auto;flex:none}
+    .slot{display:flex;flex:1;align-items:flex-end;height:150px;min-width:8px}
+    .bar{width:100%;background:#60a5fa;border-radius:3px 3px 0 0}
+    .axis{display:flex;justify-content:space-between;margin-top:8px;color:#94a3b8;font-size:13px}
+    .activity{margin-top:12px;padding:10px 14px;border:1px solid #334155;border-radius:10px;background:#17243a;color:#bfdbfe;font-size:clamp(12px,1.2vw,16px);line-height:1.55}
+    .video-frame{display:grid;place-items:center;min-height:320px;margin-top:22px;border:2px dashed #64748b;border-radius:12px;background:#080d17;color:#fca5a5;text-align:center;padding:24px}
+    .note{font-size:14px;color:#94a3b8}
+    nav{display:flex;justify-content:center;gap:12px;margin:12px auto 26px}
+    button{padding:10px 16px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:15px;cursor:pointer}
+    @media print{body{background:#fff}.slide{page-break-after:always;min-height:0;width:100%;border:0;border-radius:0}.slide:last-child{page-break-after:auto}nav{display:none}main{padding:0}}
+    @media(max-height:500px){.slide{aspect-ratio:auto;height:auto;min-height:0;overflow:visible}}
+    @media(max-width:700px){main{padding:12px}.slide{aspect-ratio:auto;min-height:85vh;padding:8%}.outline,.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+  </style>
+</head>
+<body>
+<main>
+  <section class="slide">
+    <div class="eyebrow">SHADOW BOUNDARY · 3차 프로젝트 발표</div>
+    <h1>그림자 경계</h1>
+    <p>현실과 그림자 세계를 오가며 길을 찾는<br>2D 퍼즐 플랫폼 게임</p>
+    <div class="outline">
+      <div class="card"><strong>01 · 게임 소개</strong>장르 · 핵심 규칙 · 조작법</div>
+      <div class="card"><strong>02 · Git 개발 통계</strong>시작일 · 기간 · 커밋 · 일별 그래프</div>
+      <div class="card"><strong>03 · 게임 시연</strong>핵심 플레이와 최종 결과</div>
+    </div>
+  </section>
+  <section class="slide">
+    <div class="eyebrow">01 · GAME INTRODUCTION</div>
+    <h2>게임 소개</h2>
+    <div class="grid two">
+      <div class="card"><strong>장르</strong>2D 퍼즐 플랫폼 게임</div>
+      <div class="card"><strong>목표</strong>상자를 밀어 스위치를 켜고 상단 출구로 탈출</div>
+      <div class="card"><strong>핵심 규칙</strong>Z 키로 세계를 바꾸며 엇갈린 발판을 번갈아 밟아 위로 올라갑니다.</div>
+      <div class="card"><strong>조작법</strong>← → 또는 A/D 이동 · Space 또는 ↑ 점프<br>Z 세계 전환 · E 상자 밀기 · R 재시작</div>
+    </div>
+  </section>
+  <section class="slide">
+    <div class="eyebrow">02 · GIT DEVELOPMENT STATISTICS</div>
+    <h2>Git 개발 통계</h2>
+    <p class="note">집계 기준: origin/main · 보고서 기준일 2026-12-01 · 미커밋 변경 제외</p>
+    <div class="stats">
+      <div class="stat">첫 커밋<b>2026-09-15</b></div>
+      <div class="stat">기준일<b>2026-12-01</b></div>
+      <div class="stat">관찰 기간<b>78일</b></div>
+      <div class="stat">전체 커밋<b>45회</b></div>
+    </div>
+    <div class="chart-wrap"><div class="chart" id="chart" aria-label="일별 커밋 수"></div></div>
+    <div class="axis"><span>2026-09-15</span><span>2026-12-01</span></div>
+    <div class="activity">최다 활동일 2026-09-29 · 15회　|　활동일 11/78일 (14.1%)<br>일평균 0.58회 · 활동일 평균 4.09회 · 시각 이상 신호 0건</div>
+    <p class="note">집계 대상: origin/main에서 도달 가능한 커밋. 미커밋 로컬 변경 제외. 상세 보고서: git-audit-report.html</p>
+  </section>
+  <section class="slide">
+    <div class="eyebrow">03 · GAME DEMONSTRATION</div>
+    <h2>게임 시연 영상</h2>
+    <div class="video-frame">
+      <div><strong>실제 게임 플레이 녹화본 삽입 영역</strong><br><br>현재 녹화 영상은 아직 제공되지 않았습니다.<br><span class="note">영상에 이동·점프, 세계 전환, 상자·스위치, 출구 도달을 담아 주세요.</span></div>
+    </div>
+    <p class="note">최종 1분 30초 발표 영상에 게임 소개·Git 통계·실제 시연을 모두 포함하고, YouTube 업로드 후 링크를 e-class에 제출합니다.</p>
+  </section>
+</main>
+<nav><button id="prev" type="button">이전</button><button id="next" type="button">다음</button></nav>
+<script>
+  const counts={"2026-09-15":2,"2026-09-22":9,"2026-09-28":1,"2026-09-29":15,"2026-10-05":2,"2026-10-06":7,"2026-10-12":1,"2026-10-24":1,"2026-10-26":2,"2026-11-02":2,"2026-11-16":3};
+  const chart=document.getElementById("chart"),first=Date.UTC(2026,8,15),last=Date.UTC(2026,11,1),day=86400000,peak=15;
+  for(let time=first;time<=last;time+=day){const key=new Date(time).toISOString().slice(0,10),count=counts[key]||0,slot=document.createElement("div");slot.className="slot";slot.title=`${key}: ${count}회`;const bar=document.createElement("span");bar.className="bar";bar.style.height=count?`${Math.max(3,150*count/peak)}px`:"0px";slot.appendChild(bar);chart.appendChild(slot)}
+  const slides=[...document.querySelectorAll(".slide")];let current=0;
+  function show(index){current=Math.max(0,Math.min(slides.length-1,index));slides[current].scrollIntoView({behavior:"smooth",block:"start"})}
+  document.getElementById("prev").addEventListener("click",()=>show(current-1));
+  document.getElementById("next").addEventListener("click",()=>show(current+1));
+  document.addEventListener("keydown",event=>{if(event.key==="ArrowRight")show(current+1);if(event.key==="ArrowLeft")show(current-1)});
+</script>
+</body>
+</html>

@@ -8,12 +8,44 @@ PLAYER_SPEED = 250
 JUMP_SPEED = 560
 GROUND_Y = 58
 
-FONT_PATH = "C:/Windows/Fonts/malgun.ttf"
-
-PLATFORMS = {
-    "현실": [(285, 430, 145), (505, 650, 220)],
-    "그림자": [(205, 350, 125), (405, 555, 180), (590, 735, 260)],
-}
+STAGES = (
+    {
+        "name": "경계의 문",
+        "box_x": 340,
+        "switch_x": 600,
+        "exit_world": "그림자",
+        "door_x": 720,
+        "door_y": 370,
+        "platforms": {
+            "현실": [(110, 280, 125), (390, 560, 255)],
+            "그림자": [(250, 420, 190), (530, 700, 320), (660, 780, 370)],
+        },
+    },
+    {
+        "name": "엇갈린 발판",
+        "box_x": 390,
+        "switch_x": 630,
+        "exit_world": "현실",
+        "door_x": 730,
+        "door_y": 375,
+        "platforms": {
+            "현실": [(270, 440, 195), (550, 720, 325), (680, 790, 375)],
+            "그림자": [(130, 300, 130), (410, 580, 260)],
+        },
+    },
+    {
+        "name": "마지막 경계",
+        "box_x": 270,
+        "switch_x": 615,
+        "exit_world": "그림자",
+        "door_x": 730,
+        "door_y": 375,
+        "platforms": {
+            "현실": [(115, 290, 130), (395, 570, 260)],
+            "그림자": [(260, 435, 195), (540, 710, 325), (670, 790, 375)],
+        },
+    },
+)
 
 
 class Player:
@@ -81,20 +113,39 @@ class Player:
 
 class ShadowBoundaryDemo:
     def __init__(self):
-        self.font = load_font(str(FONT_PATH), 18)
-        self.title_font = load_font(str(FONT_PATH), 30)
         self.reset()
 
     def reset(self):
+        self.load_stage(0)
+        self.keys = set()
+        self.won = False
+        self.finished = False
+        self.running = True
+
+    def restart_stage(self):
+        self.load_stage(self.stage_index)
+        self.keys = set()
+        self.won = False
+        self.finished = False
+
+    def load_stage(self, stage_index):
+        self.stage_index = stage_index
+        self.stage = STAGES[stage_index]
         self.player = Player()
-        self.box_x = 340
+        self.box_x = self.stage["box_x"]
         self.box_y = GROUND_Y + 18
         self.box_vx = 0
         self.box_vy = 0
         self.world_index = 0
+
+    def advance_stage(self):
+        if self.stage_index + 1 == len(STAGES):
+            self.finished = True
+            self.won = True
+            return
+        self.load_stage(self.stage_index + 1)
         self.keys = set()
         self.won = False
-        self.running = True
 
     @property
     def world_name(self):
@@ -102,28 +153,39 @@ class ShadowBoundaryDemo:
 
     @property
     def platforms(self):
-        return PLATFORMS[self.world_name]
+        return self.stage["platforms"][self.world_name]
 
     @property
     def switch_on(self):
-        return abs(self.box_x - 600) < 38 and self.box_y <= GROUND_Y + 20
+        return (
+            abs(self.box_x - self.stage["switch_x"]) < 27
+            and abs(self.box_y - (GROUND_Y + 18)) < 3
+        )
+
+    @property
+    def door_open(self):
+        return self.switch_on and self.world_name == self.stage["exit_world"]
 
     def handle_events(self):
         for event in get_events():
             if event.type == SDL_QUIT:
                 self.running = False
             elif event.type == SDL_KEYDOWN:
+                was_pressed = event.key not in self.keys
                 self.keys.add(event.key)
                 if event.key == SDLK_ESCAPE:
                     self.running = False
-                elif event.key == SDLK_SPACE or event.key == SDLK_UP:
+                elif was_pressed and (event.key == SDLK_SPACE or event.key == SDLK_UP):
                     self.player.jump()
-                elif event.key == SDLK_z:
+                elif was_pressed and event.key == SDLK_z and not self.won:
                     self.world_index = 1 - self.world_index
-                elif event.key == SDLK_r:
-                    self.reset()
-                elif event.key == SDLK_RETURN and self.won:
-                    self.reset()
+                elif was_pressed and event.key == SDLK_r:
+                    self.restart_stage()
+                elif was_pressed and event.key == SDLK_RETURN and self.won:
+                    if self.finished:
+                        self.reset()
+                    else:
+                        self.advance_stage()
             elif event.type == SDL_KEYUP:
                 self.keys.discard(event.key)
 
@@ -133,7 +195,10 @@ class ShadowBoundaryDemo:
 
         old_box_y = self.box_y
         pushing = SDLK_e in self.keys
-        player_near_box = abs(self.player.x - self.box_x) < 58
+        player_near_box = (
+            abs(self.player.x - self.box_x) < 58
+            and abs(self.player.y - (self.box_y - 18)) < 16
+        )
         push_direction = 1 if self.player.x < self.box_x else -1
         old_player_x = self.player.x
 
@@ -170,35 +235,51 @@ class ShadowBoundaryDemo:
         if pushing and player_near_box:
             self.player.x = self.box_x - push_direction * 38
 
-        if self.switch_on and self.player.x > 690:
+        if (
+            self.door_open
+            and self.player.x >= self.stage["door_x"]
+            and self.player.y >= self.stage["door_y"] - 4
+        ):
             self.won = True
 
     def draw_world(self):
         if self.world_index == 0:
             draw_rectangle(0, 0, WIDTH, HEIGHT, 174, 218, 245, filled=True)
-            draw_rectangle(0, 58, WIDTH, HEIGHT, 104, 170, 114, filled=True)
-            draw_rectangle(0, 48, WIDTH, 63, 94, 126, 77, filled=True)
+            draw_rectangle(0, 0, WIDTH, GROUND_Y, 104, 170, 114, filled=True)
+            draw_rectangle(0, GROUND_Y - 10, WIDTH, GROUND_Y, 94, 126, 77, filled=True)
             for x in range(0, WIDTH, 18):
                 draw_line(x, 58, x + 7, 68, 127, 185, 94)
             platform_color = (96, 123, 112)
             accent = (245, 204, 100)
         else:
             draw_rectangle(0, 0, WIDTH, HEIGHT, 30, 34, 64, filled=True)
-            draw_rectangle(0, 58, WIDTH, HEIGHT, 65, 53, 105, filled=True)
-            draw_rectangle(0, 48, WIDTH, 63, 77, 67, 126, filled=True)
+            draw_rectangle(0, 0, WIDTH, GROUND_Y, 65, 53, 105, filled=True)
+            draw_rectangle(0, GROUND_Y - 10, WIDTH, GROUND_Y, 77, 67, 126, filled=True)
             platform_color = (145, 105, 207)
             accent = (165, 226, 255)
 
         for left, right, top in self.platforms:
-            draw_rectangle(left, top, right, top + 18, *platform_color, filled=True)
-            draw_rectangle(left, top + 14, right, top + 19, *accent, filled=True)
+            draw_rectangle(left, top - 18, right, top, *platform_color, filled=True)
+            draw_rectangle(left, top - 4, right, top + 1, *accent, filled=True)
 
+        switch_x = self.stage["switch_x"]
         plate_color = (92, 238, 170) if self.switch_on else (231, 125, 88)
-        draw_rectangle(574, GROUND_Y, 626, GROUND_Y + 8, *plate_color, filled=True)
+        draw_rectangle(switch_x - 26, GROUND_Y, switch_x + 26, GROUND_Y + 8, *plate_color, filled=True)
 
-        door_color = (92, 238, 170) if self.switch_on else (90, 83, 106)
-        draw_rectangle(714, GROUND_Y, 766, 142, *door_color, filled=True)
-        draw_rectangle(724, GROUND_Y + 12, 756, 130, 38, 42, 63, filled=True)
+        door_x = self.stage["door_x"]
+        door_y = self.stage["door_y"]
+        door_color = (92, 238, 170) if self.door_open else (90, 83, 106)
+        draw_rectangle(door_x - 26, door_y, door_x + 26, min(HEIGHT, door_y + 76), *door_color, filled=True)
+        draw_rectangle(
+            door_x - 16,
+            door_y + 10,
+            door_x + 16,
+            min(HEIGHT - 8, door_y + 66),
+            38,
+            42,
+            63,
+            filled=True,
+        )
 
     def draw(self):
         clear_canvas()
@@ -225,16 +306,11 @@ class ShadowBoundaryDemo:
         )
         self.player.draw()
 
-        world_color = (38, 51, 72) if self.world_index == 0 else (235, 231, 255)
-        self.title_font.draw(24, HEIGHT - 42, "그림자 경계  |  " + self.world_name, world_color)
-        self.font.draw(24, HEIGHT - 72, "← → 이동   SPACE 점프   Z 세계 전환   E 상자 밀기   R 재시작", world_color)
-        switch_text = "스위치: 작동!" if self.switch_on else "스위치: 상자를 오른쪽으로 밀어 작동"
-        self.font.draw(24, HEIGHT - 101, switch_text, world_color)
-
         if self.won:
             draw_rectangle(100, 160, 700, 300, 20, 24, 42, 235, filled=True)
-            self.title_font.draw(272, 245, "스테이지 클리어!", (255, 255, 255))
-            self.font.draw(263, 205, "ENTER 키를 눌러 다시 플레이", (210, 220, 245))
+            for index in range(len(STAGES)):
+                color = (110, 238, 190) if self.finished or index == self.stage_index else (115, 125, 150)
+                draw_circle(330 + index * 70, 230, 15, *color, filled=True)
 
         update_canvas()
 

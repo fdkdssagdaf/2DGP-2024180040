@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>그림자 경계 | 플레이</title>
+  <style>
+    :root{color-scheme:dark;font-family:"Malgun Gothic",system-ui,sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:#080d18;color:#e5e7eb;display:grid;place-items:center;padding:20px}
+    main{width:min(100%,1000px)}
+    header{height:0}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    #worldBadge{position:fixed;top:18px;right:18px;width:18px;height:18px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 22px #fff3a899;z-index:2}
+    #worldBadge.shadow{background:#c9b8ff;box-shadow:0 0 22px #b6a2ff99}
+    .frame{overflow:hidden;border:1px solid #334155;border-radius:14px;background:#111827;box-shadow:0 20px 70px #0008}
+    canvas{display:block;width:100%;height:auto;outline:none;touch-action:none}
+    .status{display:flex;justify-content:center;gap:12px;padding:12px;background:#111827}
+    .objective{width:13px;height:13px;border:2px solid #64748b;border-radius:4px;opacity:.5}
+    .objective.active{border-color:#82f2bf;background:#82f2bf;opacity:1;box-shadow:0 0 12px #82f2bf88}
+    .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0}
+    button{width:46px;height:44px;padding:8px;border:1px solid #475569;border-radius:9px;background:#17243a;color:#f8fafc;font:700 19px system-ui,sans-serif;cursor:pointer;touch-action:none}
+    button:hover{background:#263b5b}
+    button:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+    button:active{transform:translateY(1px);background:#31517d}
+    @media(max-width:600px){body{padding:10px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 class="sr-only">그림자 경계</h1>
+    <div id="worldBadge" role="img" aria-label="현실 세계"></div>
+  </header>
+  <div class="frame">
+    <canvas id="game" width="800" height="450" tabindex="0" aria-label="그림자 경계 게임 화면"></canvas>
+    <div class="status" id="progress" role="img" aria-label="상자, 스위치, 출구 목표">
+      <span class="objective box-objective"></span>
+      <span class="objective switch-objective"></span>
+      <span class="objective door-objective"></span>
+    </div>
+  </div>
+  <div class="controls" aria-label="터치 조작">
+    <button data-key="left" aria-label="왼쪽 이동">←</button>
+    <button data-key="right" aria-label="오른쪽 이동">→</button>
+    <button data-key="jump" aria-label="점프">↑</button>
+    <button data-key="world" aria-label="세계 전환">◐</button>
+    <button data-key="push" aria-label="상자 밀기">⇆</button>
+    <button data-key="restart" aria-label="스테이지 재시작">↻</button>
+  </div>
+</main>
+<script>
+"use strict";
+(() => {
+  const W=800,H=450,G=58,GRAVITY=1500,SPEED=250,JUMP=560;
+  const stages=[
+    {name:"경계의 문",boxX:340,switchX:600,exitWorld:"그림자",doorX:720,doorY:370,platforms:{현실:[[110,280,125],[390,560,255]],그림자:[[250,420,190],[530,700,320],[660,780,370]]}},
+    {name:"엇갈린 발판",boxX:390,switchX:630,exitWorld:"현실",doorX:730,doorY:375,platforms:{현실:[[270,440,195],[550,720,325],[680,790,375]],그림자:[[130,300,130],[410,580,260]]}},
+    {name:"마지막 경계",boxX:270,switchX:615,exitWorld:"그림자",doorX:730,doorY:375,platforms:{현실:[[115,290,130],[395,570,260]],그림자:[[260,435,195],[540,710,325],[670,790,375]]}}
+  ];
+  const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+  const worldBadge=document.getElementById("worldBadge"),progress=document.getElementById("progress");
+  const keys=new Set();
+  let stageIndex=0,worldIndex=0,won=false,finished=false,lastTime=0;
+  let player,box;
+  const worldName=()=>worldIndex===0?"현실":"그림자";
+  const currentStage=()=>stages[stageIndex];
+  const platforms=()=>currentStage().platforms[worldName()];
+  const resetStage=()=>{
+    const s=currentStage();
+    player={x:100,y:G,vy:0,direction:1,onGround:true,frameTime:0};
+    box={x:s.boxX,y:G+18,vx:0,vy:0};
+    worldIndex=0;won=false;finished=false;keys.clear();updateHud();
+  };
+  const switchOn=()=>Math.abs(box.x-currentStage().switchX)<27&&Math.abs(box.y-(G+18))<3;
+  const doorOpen=()=>switchOn()&&worldName()===currentStage().exitWorld;
+  const updateHud=()=>{
+    worldBadge.classList.toggle("shadow",worldIndex===1);
+    worldBadge.setAttribute("aria-label",`${worldName()} 세계`);
+    progress.setAttribute("aria-label",`상자 ${switchOn()?"완료":"대기"}, 스위치 ${switchOn()?"완료":"대기"}, 출구 ${doorOpen()?"개방":"잠김"}`);
+    progress.querySelector(".box-objective").classList.toggle("active",switchOn());
+    progress.querySelector(".switch-objective").classList.toggle("active",switchOn());
+    progress.querySelector(".door-objective").classList.toggle("active",doorOpen());
+  };
+  function movePlayer(dt){
+    let moving=0;
+    if(keys.has("left"))moving--;
+    if(keys.has("right"))moving++;
+    if(moving){player.direction=moving;player.x+=moving*SPEED*dt}
+    player.x=Math.max(22,Math.min(W-22,player.x));
+    const oldY=player.y;
+    player.vy-=GRAVITY*dt;
+    player.y+=player.vy*dt;
+    player.onGround=false;
+    if(player.vy<=0){
+      for(const [left,right,top] of [[0,W,G],...platforms()]){
+        if(player.x+18>left&&player.x-18<right&&oldY>=top&&player.y<=top){
+          player.y=top;player.vy=0;player.onGround=true;break;
+        }
+      }
+    }
+    if(moving)player.frameTime+=dt;else player.frameTime=0;
+  }
+  function update(dt){
+    if(won)return;
+    const oldBoxY=box.y,pushing=keys.has("push");
+    const near=Math.abs(player.x-box.x)<58&&Math.abs(player.y-(box.y-18))<16;
+    const pushDirection=player.x<box.x?1:-1,oldPlayerX=player.x;
+    if(!(pushing&&near))movePlayer(dt);
+    if(!pushing&&Math.abs(player.y-(box.y-18))<12){
+      if(oldPlayerX<box.x&&player.x+18>box.x-18)player.x=box.x-36;
+      else if(oldPlayerX>box.x&&player.x-18<box.x+18)player.x=box.x+36;
+    }
+    if(pushing&&near)player.direction=pushDirection;
+    if(pushing&&near)box.vx+=pushDirection*720*dt;
+    box.vx=Math.max(-220,Math.min(220,box.vx*0.8));
+    box.x=Math.max(25,Math.min(W-25,box.x+box.vx*dt));
+    box.vy-=GRAVITY*dt;box.y+=box.vy*dt;
+    if(box.y-18<G){box.y=G+18;box.vy=0}
+    else for(const [left,right,top] of platforms()){
+      if(box.x+18>left&&box.x-18<right&&oldBoxY-18>=top&&box.y-18<=top&&box.vy<=0){box.y=top+18;box.vy=0;break}
+    }
+    if(pushing&&near)player.x=box.x-pushDirection*38;
+    const stage=currentStage();
+    if(doorOpen()&&player.x>=stage.doorX&&player.y>=stage.doorY-4){won=true;finished=stageIndex===stages.length-1}
+    updateHud();
+  }
+  function rect(x1,y1,x2,y2,color){
+    ctx.fillStyle=color;ctx.fillRect(x1,H-y2,x2-x1,y2-y1);
+  }
+  function line(x1,y1,x2,y2,color,width=2){
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,H-y1);ctx.lineTo(x2,H-y2);ctx.stroke();
+  }
+  function circle(x,y,r,color){
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,H-y,r,0,Math.PI*2);ctx.fill();
+  }
+  function drawWorld(){
+    const shadow=worldIndex===1;
+    const sky=ctx.createLinearGradient(0,0,0,H);
+    if(shadow){sky.addColorStop(0,"#17192f");sky.addColorStop(1,"#30304f")}else{sky.addColorStop(0,"#91c7ed");sky.addColorStop(1,"#d1efff")}
+    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    if(shadow){
+      for(let i=0;i<38;i++){const x=(i*173+31)%W,y=(i*83+19)%300;circle(x,y,1.3,"#d8dcff")}
+      circle(675,H-80,34,"#c4b5fd");
+      circle(688,H-88,31,"#252644");
+    }else{
+      circle(690,H-78,28,"#fff1a8");
+      rect(0,88,W,132,"#a9d8c5");
+      for(let i=0;i<6;i++)circle(i*170+45,H-145,40,"#b8e3d1");
+    }
+    rect(0,0,W,G,shadow?"#41365f":"#426e4e");
+    rect(0,G-10,W,G,shadow?"#574776":"#5e854d");
+    for(let x=0;x<W;x+=18)line(x,G,x+7,G+10,shadow?"#8b7ab2":"#76a866",2);
+    const platformColor=shadow?"#725a9b":"#607d70",accent=shadow?"#b8a2ec":"#f5cc64";
+    for(const [left,right,top] of platforms()){rect(left,top-18,right,top,platformColor);rect(left,top-4,right,top+1,accent)}
+    const sx=currentStage().switchX;
+    rect(sx-26,G,sx+26,G+8,switchOn()?"#5ceeb0":"#e77d58");
+    const stage=currentStage(),doorX=stage.doorX,doorY=stage.doorY;
+    if(doorOpen()){ctx.save();ctx.shadowColor="#75ffd0";ctx.shadowBlur=22;rect(doorX-26,doorY,doorX+26,Math.min(H,doorY+76),"#5ceeb0");ctx.restore()}
+    else rect(doorX-26,doorY,doorX+26,Math.min(H,doorY+76),"#5a536a");
+    rect(doorX-16,doorY+10,doorX+16,Math.min(H-8,doorY+66),"#262a3f");
+    if(doorOpen())circle(doorX,doorY+38,12,"#83ffd8");
+  }
+  function drawPlayer(){
+    const x=player.x,y=player.y,face=player.direction;
+    const frame=Math.floor(player.frameTime*10)%2;
+    circle(x,y+44,13,"#2b4a5b");
+    rect(x-11,y+6,x+11,y+34,frame?"#f6b95a":"#f6ca70");
+    rect(x-20,y+27,x+20,y+33,"#36694e");
+    line(x+face*10,y+27,x+face*22,y+12,"#f4c28b");
+    line(x-face*10,y+27,x-face*18,y+15,"#f4c28b");
+    const step=frame?5:-5;
+    line(x-5,y+7,x-8+step,y-2,"#2a3648",4);
+    line(x+5,y+7,x+8-step,y-2,"#2a3648",4);
+    rect(x-15+step,y-5,x-4+step,y,"#232836");
+    rect(x+4-step,y-5,x+15-step,y,"#232836");
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);drawWorld();
+    rect(box.x-18,box.y-18,box.x+18,box.y+18,"#c6844a");
+    rect(box.x-12,box.y-12,box.x+12,box.y+12,"#e1b270");
+    drawPlayer();
+    if(won){
+      rect(100,160,700,300,"#14182af0");
+      for(let index=0;index<stages.length;index++){
+        ctx.beginPath();
+        ctx.arc(330+index*70,H-230,15,0,Math.PI*2);
+        ctx.strokeStyle=finished||index===stageIndex?"#82f2bf":"#65718a";
+        ctx.lineWidth=5;
+        ctx.stroke();
+      }
+    }
+  }
+  function press(key){
+    if(key==="world"){if(!won)worldIndex=1-worldIndex;updateHud();return}
+    if(key==="restart"){resetStage();return}
+    if(key==="jump"){if(player.onGround){player.vy=JUMP;player.onGround=false}return}
+    if(key==="enter"&&won){
+      if(finished)stageIndex=0;else stageIndex++;
+      resetStage();return;
+    }
+    keys.add(key);
+  }
+  function normalizeKey(key){
+    if(key==="ArrowLeft"||key.toLowerCase()==="a")return"left";
+    if(key==="ArrowRight"||key.toLowerCase()==="d")return"right";
+    if(key==="ArrowUp"||key===" ")return"jump";
+    if(key.toLowerCase()==="z")return"world";
+    if(key.toLowerCase()==="e")return"push";
+    if(key.toLowerCase()==="r")return"restart";
+    if(key==="Enter")return"enter";
+    return"";
+  }
+  window.addEventListener("keydown",event=>{
+    const key=normalizeKey(event.key);if(!key)return;
+    event.preventDefault();
+    if(event.repeat&&["world","restart","jump","enter"].includes(key))return;
+    press(key);
+  });
+  window.addEventListener("keyup",event=>{const key=normalizeKey(event.key);if(key)keys.delete(key)});
+  window.addEventListener("blur",()=>keys.clear());
+  document.querySelectorAll("button[data-key]").forEach(button=>{
+    const key=button.dataset.key;
+    button.addEventListener("pointerdown",event=>{event.preventDefault();button.setPointerCapture(event.pointerId);press(key)});
+    const release=()=>{if(key==="left"||key==="right"||key==="push")keys.delete(key)};
+    button.addEventListener("pointerup",release);button.addEventListener("pointercancel",release);button.addEventListener("lostpointercapture",release);
+  });
+  function frame(now){
+    const dt=Math.min(1/30,(now-lastTime)/1000||1/60);lastTime=now;update(dt);draw();requestAnimationFrame(frame);
+  }
+  resetStage();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
