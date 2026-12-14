@@ -5,41 +5,63 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>그림자 경계 | 플레이</title>
   <style>
-    :root{color-scheme:dark;font-family:"Malgun Gothic",system-ui,sans-serif}
+    :root{color-scheme:dark;font-family:"Malgun Gothic",system-ui,sans-serif;background:#080d18;color:#e5e7eb}
     *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:#080d18;color:#e5e7eb;display:grid;place-items:center;padding:20px}
-    main{width:min(100%,1000px)}
-    header{height:0}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#1b2940 0%,#0d1422 45%,#080d18 100%);display:grid;place-items:center;padding:28px 20px}
+    main{width:min(100%,960px)}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 2px 14px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand-mark{display:grid;place-items:center;width:42px;height:42px;border:1px solid #53627a;border-radius:13px;background:linear-gradient(145deg,#283852,#121c2c);color:#e9d39b;font-size:21px;box-shadow:inset 0 1px #ffffff18,0 6px 20px #0004}
+    .eyebrow{margin:0 0 3px;color:#99aac2;font-size:10px;font-weight:800;letter-spacing:.2em}
+    h1{margin:0;color:#f5f2e9;font-size:20px;letter-spacing:.02em}
+    .world-pill{display:flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid #475569;border-radius:999px;background:#101a29;color:#e7dfc8;font-size:12px;font-weight:700;letter-spacing:.04em}
+    .world-dot{width:9px;height:9px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 14px #ffe9a8aa}
+    .world-pill.shadow{border-color:#766ba4;color:#e3ddff;background:#19172c}
+    .world-pill.shadow .world-dot{background:#c9b8ff;box-shadow:0 0 14px #b6a2ffbb}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-    #worldBadge{position:fixed;top:18px;right:18px;width:18px;height:18px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 22px #fff3a899;z-index:2}
-    #worldBadge.shadow{background:#c9b8ff;box-shadow:0 0 22px #b6a2ff99}
-    .frame{overflow:hidden;border:1px solid #334155;border-radius:14px;background:#111827;box-shadow:0 20px 70px #0008}
+    .frame{overflow:hidden;border:1px solid #41516a;border-radius:15px;background:#111827;box-shadow:0 28px 80px #0008,inset 0 1px #ffffff12}
     canvas{display:block;width:100%;height:auto;outline:none;touch-action:none}
-    .status{display:flex;justify-content:center;gap:12px;padding:12px;background:#111827}
-    .objective{width:13px;height:13px;border:2px solid #64748b;border-radius:4px;opacity:.5}
-    .objective.active{border-color:#82f2bf;background:#82f2bf;opacity:1;box-shadow:0 0 12px #82f2bf88}
-    .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0}
-    button{width:46px;height:44px;padding:8px;border:1px solid #475569;border-radius:9px;background:#17243a;color:#f8fafc;font:700 19px system-ui,sans-serif;cursor:pointer;touch-action:none}
-    button:hover{background:#263b5b}
+    .status{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid #28364b;background:linear-gradient(180deg,#131e2e,#101827)}
+    .stage-name{color:#f1eee5;font-size:13px;font-weight:800;letter-spacing:.02em}
+    .stage-count{margin-left:7px;color:#8192a9;font-size:11px;font-weight:600}
+    .objectives{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+    .objective{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid #344258;border-radius:999px;color:#8392a8;font-size:10px;font-weight:700;transition:color .2s,border-color .2s,background .2s}
+    .objective::before{content:"";width:7px;height:7px;border:1.5px solid currentColor;border-radius:50%;opacity:.8}
+    .objective.active{border-color:#387c70;background:#17302f;color:#a6f2d6}
+    .objective.active::before{background:#82f2bf;box-shadow:0 0 9px #82f2bf}
+    .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0 0}
+    button{width:46px;height:42px;padding:7px;border:1px solid #3c4c63;border-radius:10px;background:linear-gradient(180deg,#1d2b40,#131e2f);color:#e7edf5;font:700 18px system-ui,sans-serif;cursor:pointer;touch-action:none;box-shadow:inset 0 1px #ffffff0b,0 3px 8px #0003;transition:background .15s,border-color .15s,transform .15s}
+    button:hover{border-color:#7188a6;background:#273a55}
     button:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
     button:active{transform:translateY(1px);background:#31517d}
-    @media(max-width:600px){body{padding:10px}}
+    button[data-key="world"]{margin-left:8px;color:#d4c8ff}
+    button[data-key="restart"]{margin-left:8px;color:#f1d49a}
+    .hint{margin:11px 0 0;color:#7f8da2;text-align:center;font-size:11px;letter-spacing:.02em}
+    kbd{padding:2px 5px;border:1px solid #43516a;border-radius:4px;background:#131e2d;color:#c5d0df;font:inherit}
+    @media(max-width:600px){body{padding:14px 10px}.brand-mark{width:36px;height:36px}.eyebrow{font-size:9px}h1{font-size:17px}.world-pill{padding:8px 10px;font-size:10px}.status{align-items:flex-start;flex-direction:column;padding:11px 12px}.objectives{justify-content:flex-start}.objective{padding:5px 7px;font-size:9px}.hint{font-size:10px}}
   </style>
 </head>
 <body>
 <main>
   <header>
-    <h1 class="sr-only">그림자 경계</h1>
-    <div id="worldBadge" role="img" aria-label="현실 세계"></div>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">◐</div>
+      <div><p class="eyebrow">A REALM BETWEEN WORLDS</p><h1>그림자 경계</h1></div>
+    </div>
+    <div class="world-pill" id="worldBadge" role="status" aria-label="현실 세계"><span class="world-dot"></span><span id="worldName">현실 세계</span></div>
   </header>
   <div class="frame">
     <canvas id="game" width="800" height="450" tabindex="0" aria-label="그림자 경계 게임 화면"></canvas>
     <div class="status" id="progress" role="img" aria-label="상자, 스위치, 출구 목표">
-      <span class="objective box-objective"></span>
-      <span class="objective switch-objective"></span>
-      <span class="objective door-objective"></span>
+      <div><span class="stage-name" id="stageName"></span><span class="stage-count" id="stageCount"></span></div>
+      <div class="objectives">
+        <span class="objective box-objective">상자 운반</span>
+        <span class="objective switch-objective">스위치 작동</span>
+        <span class="objective door-objective">출구 개방</span>
+      </div>
     </div>
   </div>
+  <p class="hint"><kbd>←</kbd> <kbd>→</kbd> 이동&nbsp; <kbd>Space</kbd> 점프&nbsp; <kbd>E</kbd> 상자 밀기&nbsp; <kbd>Z</kbd> 세계 전환&nbsp; <kbd>R</kbd> 재시작</p>
   <div class="controls" aria-label="터치 조작">
     <button data-key="left" aria-label="왼쪽 이동">←</button>
     <button data-key="right" aria-label="오른쪽 이동">→</button>
@@ -59,7 +81,8 @@
     {name:"마지막 경계",boxX:270,switchX:615,exitWorld:"그림자",doorX:730,doorY:375,platforms:{현실:[[115,290,130],[395,570,260]],그림자:[[260,435,195],[540,710,325],[670,790,375]]}}
   ];
   const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
-  const worldBadge=document.getElementById("worldBadge"),progress=document.getElementById("progress");
+  const worldBadge=document.getElementById("worldBadge"),worldNameLabel=document.getElementById("worldName");
+  const progress=document.getElementById("progress"),stageNameLabel=document.getElementById("stageName"),stageCountLabel=document.getElementById("stageCount");
   const keys=new Set();
   let stageIndex=0,worldIndex=0,won=false,finished=false,lastTime=0;
   let player,box;
@@ -77,6 +100,9 @@
   const updateHud=()=>{
     worldBadge.classList.toggle("shadow",worldIndex===1);
     worldBadge.setAttribute("aria-label",`${worldName()} 세계`);
+    worldNameLabel.textContent=`${worldName()} 세계`;
+    stageNameLabel.textContent=currentStage().name;
+    stageCountLabel.textContent=`${String(stageIndex+1).padStart(2,"0")} / ${String(stages.length).padStart(2,"0")}`;
     progress.setAttribute("aria-label",`상자 ${switchOn()?"완료":"대기"}, 스위치 ${switchOn()?"완료":"대기"}, 출구 ${doorOpen()?"개방":"잠김"}`);
     progress.querySelector(".box-objective").classList.toggle("active",switchOn());
     progress.querySelector(".switch-objective").classList.toggle("active",switchOn());
@@ -134,61 +160,132 @@
   function circle(x,y,r,color){
     ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,H-y,r,0,Math.PI*2);ctx.fill();
   }
+  function polygon(points,color){
+    ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(points[0][0],H-points[0][1]);
+    for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],H-points[i][1]);
+    ctx.closePath();ctx.fill();
+  }
+  function roundedRect(x,y,width,height,radius,color){
+    ctx.fillStyle=color;ctx.beginPath();
+    ctx.roundRect(x,H-y-height,width,height,radius);ctx.fill();
+  }
   function drawWorld(){
     const shadow=worldIndex===1;
     const sky=ctx.createLinearGradient(0,0,0,H);
-    if(shadow){sky.addColorStop(0,"#17192f");sky.addColorStop(1,"#30304f")}else{sky.addColorStop(0,"#91c7ed");sky.addColorStop(1,"#d1efff")}
+    if(shadow){sky.addColorStop(0,"#17182d");sky.addColorStop(.58,"#292b49");sky.addColorStop(1,"#44405f")}else{sky.addColorStop(0,"#5682a7");sky.addColorStop(.55,"#9fc9d3");sky.addColorStop(1,"#e3d9b8")}
     ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
     if(shadow){
-      for(let i=0;i<38;i++){const x=(i*173+31)%W,y=(i*83+19)%300;circle(x,y,1.3,"#d8dcff")}
-      circle(675,H-80,34,"#c4b5fd");
-      circle(688,H-88,31,"#252644");
+      for(let i=0;i<52;i++){const x=(i*173+31)%W,y=(i*83+19)%315;circle(x,y,((i*7)%10)/10+1,"#d8dcff")}
+      const moonGlow=ctx.createRadialGradient(675,H-82,12,675,H-82,135);
+      moonGlow.addColorStop(0,"#c2b5ff38");moonGlow.addColorStop(1,"#c2b5ff00");
+      ctx.fillStyle=moonGlow;ctx.fillRect(530,0,270,240);
+      circle(675,82,35,"#d7ceff");circle(687,76,32,"#292b49");
+      polygon([[0,132],[85,205],[170,145],[270,222],[355,147],[475,208],[585,135],[700,213],[800,150],[800,58],[0,58]],"#302d49");
+      polygon([[0,112],[115,164],[220,115],[325,176],[455,110],[565,163],[700,105],[800,152],[800,58],[0,58]],"#393653");
     }else{
-      circle(690,H-78,28,"#fff1a8");
-      rect(0,88,W,132,"#a9d8c5");
-      for(let i=0;i<6;i++)circle(i*170+45,H-145,40,"#b8e3d1");
+      const sunGlow=ctx.createRadialGradient(690,H-82,8,690,H-82,110);
+      sunGlow.addColorStop(0,"#fff0bd66");sunGlow.addColorStop(1,"#fff0bd00");
+      ctx.fillStyle=sunGlow;ctx.fillRect(570,0,230,210);
+      circle(690,82,25,"#fff0bd");
+      polygon([[0,116],[95,198],[205,126],[328,194],[442,127],[572,204],[680,132],[800,187],[800,58],[0,58]],"#82a99b");
+      polygon([[0,94],[115,151],[225,98],[340,156],[468,105],[600,158],[717,96],[800,145],[800,58],[0,58]],"#a9b99b");
+      for(let i=0;i<7;i++){
+        const x=i*139+45,y=190+(i%3)*22;
+        circle(x,y,29,"#c4d2b1");circle(x+24,y+9,21,"#c4d2b1");
+        rect(x-4,G,x+4,y-15,"#716f5d");
+      }
     }
-    rect(0,0,W,G,shadow?"#41365f":"#426e4e");
-    rect(0,G-10,W,G,shadow?"#574776":"#5e854d");
-    for(let x=0;x<W;x+=18)line(x,G,x+7,G+10,shadow?"#8b7ab2":"#76a866",2);
+    const ground=ctx.createLinearGradient(0,H-G,0,H);
+    ground.addColorStop(0,shadow?"#51466d":"#557449");ground.addColorStop(.25,shadow?"#403956":"#445b42");ground.addColorStop(1,shadow?"#272737":"#293632");
+    ctx.fillStyle=ground;ctx.fillRect(0,H-G,W,G);
+    rect(0,G-7,W,G,shadow?"#76638d":"#78915a");
+    rect(0,G-10,W,G-7,shadow?"#574a70":"#526c46");
+    for(let x=0;x<W;x+=13){
+      line(x,G-1,x+(x%3)*2-1,G+4,shadow?"#a592bd":"#a1aa68",1);
+      if(x%39===0)circle(x+7,G-16,1.5,shadow?"#bba8da":"#d4c77c");
+    }
     const platformColor=shadow?"#725a9b":"#607d70",accent=shadow?"#b8a2ec":"#f5cc64";
-    for(const [left,right,top] of platforms()){rect(left,top-18,right,top,platformColor);rect(left,top-4,right,top+1,accent)}
+    for(const [left,right,top] of platforms()){
+      roundedRect(left,top-21,right-left,22,4,shadow?"#211f35":"#343a36");
+      rect(left,top-16,right,top,platformColor);
+      rect(left+4,top-16,right-4,top-12,shadow?"#9077b3":"#7f9a7e");
+      rect(left,top-3,right,top+1,accent);
+      for(let x=left+17;x<right-8;x+=38)line(x,top-8,x+8,top-13,shadow?"#58466f":"#4d675d",1);
+    }
     const sx=currentStage().switchX;
-    rect(sx-26,G,sx+26,G+8,switchOn()?"#5ceeb0":"#e77d58");
+    const activated=switchOn();
+    if(activated){ctx.save();ctx.shadowColor="#75ffd0";ctx.shadowBlur=18;roundedRect(sx-25,G-1,50,12,5,"#5ceeb0");ctx.restore()}
+    roundedRect(sx-30,G-2,60,8,4,"#252c35");
+    rect(sx-24,G,sx+24,G+(activated?6:9),activated?"#5ceeb0":"#d98a67");
+    for(let i=0;i<3;i++)circle(sx-12+i*12,G+4,1.6,activated?"#eafff5":"#f3c6a9");
     const stage=currentStage(),doorX=stage.doorX,doorY=stage.doorY;
-    if(doorOpen()){ctx.save();ctx.shadowColor="#75ffd0";ctx.shadowBlur=22;rect(doorX-26,doorY,doorX+26,Math.min(H,doorY+76),"#5ceeb0");ctx.restore()}
-    else rect(doorX-26,doorY,doorX+26,Math.min(H,doorY+76),"#5a536a");
-    rect(doorX-16,doorY+10,doorX+16,Math.min(H-8,doorY+66),"#262a3f");
-    if(doorOpen())circle(doorX,doorY+38,12,"#83ffd8");
+    const open=doorOpen(),doorColor=shadow?"#b3a1df":"#d7bb79";
+    if(open){ctx.save();ctx.shadowColor="#75ffd0";ctx.shadowBlur=28;roundedRect(doorX-27,doorY,54,78,25,"#69ddb6");ctx.restore()}
+    else roundedRect(doorX-27,doorY,54,78,25,doorColor);
+    roundedRect(doorX-21,doorY,42,70,20,shadow?"#51496b":"#927e55");
+    roundedRect(doorX-16,doorY,32,63,16,open?"#244d50":"#202638");
+    if(open){
+      const portal=ctx.createRadialGradient(doorX,H-doorY-36,2,doorX,H-doorY-36,35);
+      portal.addColorStop(0,"#d5fff2");portal.addColorStop(.32,"#75f0ce");portal.addColorStop(1,"#338d96");
+      ctx.fillStyle=portal;ctx.beginPath();ctx.ellipse(doorX,H-doorY-34,14,26,0,0,Math.PI*2);ctx.fill();
+    }else{
+      line(doorX-8,doorY+52,doorX+8,doorY+52,"#9e8d70",2);
+      circle(doorX,doorY+36,5,"#b9a875");
+    }
+    for(let i=0;i<3;i++)circle(doorX-14+i*14,doorY+5,1.5,open?"#a9ffdf":"#ddc98e");
+    const vignette=ctx.createRadialGradient(W/2,H/2,120,W/2,H/2,490);
+    vignette.addColorStop(0,"#00000000");vignette.addColorStop(1,shadow?"#100e2399":"#17202b88");
+    ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
   }
   function drawPlayer(){
     const x=player.x,y=player.y,face=player.direction;
-    const frame=Math.floor(player.frameTime*10)%2;
-    circle(x,y+44,13,"#2b4a5b");
-    rect(x-11,y+6,x+11,y+34,frame?"#f6b95a":"#f6ca70");
-    rect(x-20,y+27,x+20,y+33,"#36694e");
-    line(x+face*10,y+27,x+face*22,y+12,"#f4c28b");
-    line(x-face*10,y+27,x-face*18,y+15,"#f4c28b");
-    const step=frame?5:-5;
-    line(x-5,y+7,x-8+step,y-2,"#2a3648",4);
-    line(x+5,y+7,x+8-step,y-2,"#2a3648",4);
-    rect(x-15+step,y-5,x-4+step,y,"#232836");
-    rect(x+4-step,y-5,x+15-step,y,"#232836");
+    const frame=Math.floor(player.frameTime*10)%2,bob=keys.has("left")||keys.has("right")?Math.sin(player.frameTime*18)*2:0;
+    ctx.save();ctx.globalAlpha=.3;ctx.fillStyle="#101623";ctx.beginPath();ctx.ellipse(x,H-y+2,18,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    if(worldIndex===1){ctx.save();ctx.shadowColor="#c5b4ff";ctx.shadowBlur=14;circle(x,y+31+bob,12,"#ead6b2");ctx.restore()}
+    line(x-5,y+9+bob,x-8+(frame?4:-4),y-1,"#293242",5);
+    line(x+5,y+9+bob,x+8+(frame?-4:4),y-1,"#293242",5);
+    roundedRect(x-16,y+27+bob,32,8,4,"#365c50");
+    roundedRect(x-12,y+7+bob,24,25,7,worldIndex===1?"#536080":"#bd8658");
+    polygon([[x-12,y+29+bob],[x-8,y+37+bob],[x+10,y+34+bob],[x+12,y+27+bob]],"#e1bd81");
+    line(x+face*9,y+26+bob,x+face*20,y+14+bob,"#e2b88e",5);
+    line(x-face*9,y+26+bob,x-face*17,y+17+bob,"#e2b88e",5);
+    circle(x,y+43+bob,10,"#e7c39a");
+    roundedRect(x-11,y+45+bob,22,7,4,"#34384b");
+    polygon([[x-12,y+47+bob],[x-7,y+54+bob],[x+8,y+53+bob],[x+12,y+48+bob],[x+3,y+49+bob]],"#252b3b");
+    circle(x+face*4,y+43+bob,1.3,"#293143");
+    line(x+face*12,y+27+bob,x+face*17,y+23+bob,"#d8a775",2);
   }
   function draw(){
     ctx.clearRect(0,0,W,H);drawWorld();
-    rect(box.x-18,box.y-18,box.x+18,box.y+18,"#c6844a");
-    rect(box.x-12,box.y-12,box.x+12,box.y+12,"#e1b270");
+    ctx.save();ctx.globalAlpha=.28;ctx.fillStyle="#11131b";ctx.beginPath();ctx.ellipse(box.x,H-box.y+2,22,6,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    ctx.save();ctx.shadowColor="#0009";ctx.shadowBlur=10;roundedRect(box.x-20,box.y-18,40,38,5,"#815738");ctx.restore();
+    roundedRect(box.x-17,box.y-15,34,32,4,"#b67b48");
+    roundedRect(box.x-12,box.y-10,24,22,3,"#d9aa6b");
+    line(box.x-15,box.y-13,box.x+15,box.y+15,"#8e613e",2);
+    line(box.x+15,box.y-13,box.x-15,box.y+15,"#8e613e",2);
+    for(const dx of [-13,13])for(const dy of [-11,11])circle(box.x+dx,box.y+dy,1.6,"#efd198");
     drawPlayer();
     if(won){
-      rect(100,160,700,300,"#14182af0");
+      ctx.fillStyle="#080c16a8";ctx.fillRect(0,0,W,H);
+      roundedRect(190,153,420,150,18,"#182235");
+      ctx.strokeStyle="#72839b";ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(190,H-153-150,420,150,18);ctx.stroke();
+      ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillStyle="#9fefd1";ctx.font="700 11px system-ui,sans-serif";
+      ctx.fillText(finished?"ALL BOUNDARIES CROSSED":"BOUNDARY CLEARED",W/2,H-263);
+      ctx.fillStyle="#f5f2e9";ctx.font="700 25px 'Malgun Gothic',system-ui,sans-serif";
+      ctx.fillText(finished?"모든 경계를 넘어섰다":"경계를 통과했다",W/2,H-230);
+      ctx.fillStyle="#a5b2c4";ctx.font="12px 'Malgun Gothic',system-ui,sans-serif";
+      ctx.fillText(finished?"세 세계의 균형을 되찾았습니다":"다음 경계가 기다리고 있습니다",W/2,H-207);
       for(let index=0;index<stages.length;index++){
         ctx.beginPath();
-        ctx.arc(330+index*70,H-230,15,0,Math.PI*2);
-        ctx.strokeStyle=finished||index===stageIndex?"#82f2bf":"#65718a";
-        ctx.lineWidth=5;
-        ctx.stroke();
+        ctx.arc(364+index*36,H-177,5,0,Math.PI*2);
+        ctx.fillStyle=finished||index<=stageIndex?"#82f2bf":"#65718a";
+        ctx.fill();
       }
+      ctx.fillStyle="#d6e0ed";ctx.font="600 11px 'Malgun Gothic',system-ui,sans-serif";
+      ctx.fillText(finished?"Enter를 눌러 처음부터 다시":"Enter를 눌러 다음 스테이지",W/2,H-168);
+      ctx.strokeStyle="#40506a";ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(230,H-193);ctx.lineTo(570,H-193);ctx.stroke();
     }
   }
   function press(key){
