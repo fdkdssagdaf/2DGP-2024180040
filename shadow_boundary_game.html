@@ -55,13 +55,15 @@
     <div class="status" id="progress" role="img" aria-label="상자, 스위치, 출구 목표">
       <div><span class="stage-name" id="stageName"></span><span class="stage-count" id="stageCount"></span></div>
       <div class="objectives">
-        <span class="objective box-objective">상자 운반</span>
-        <span class="objective switch-objective">스위치 작동</span>
+        <span class="objective sigil-objective">봉인 조각 0/3</span>
+        <span class="objective world-objective">두 세계 탐사 0회</span>
+        <span class="objective box-objective">체크포인트</span>
+        <span class="objective switch-objective">압력판 작동</span>
         <span class="objective door-objective">출구 개방</span>
       </div>
     </div>
   </div>
-  <p class="hint"><kbd>←</kbd> <kbd>→</kbd> 이동&nbsp; <kbd>Space</kbd> 점프&nbsp; <kbd>E</kbd> 상자 밀기&nbsp; <kbd>Z</kbd> 세계 전환&nbsp; <kbd>R</kbd> 재시작</p>
+  <p class="hint">봉인 조각 3개를 모으고 상자를 압력판에 올리세요. 수호자에게 닿으면 체크포인트로 돌아갑니다.<br><kbd>←</kbd> <kbd>→</kbd> 이동&nbsp; <kbd>Space</kbd> 점프&nbsp; <kbd>E</kbd> 상자 밀기&nbsp; <kbd>Z</kbd> 세계 전환&nbsp; <kbd>R</kbd> 재시작</p>
   <div class="controls" aria-label="터치 조작">
     <button data-key="left" aria-label="왼쪽 이동">←</button>
     <button data-key="right" aria-label="오른쪽 이동">→</button>
@@ -76,35 +78,44 @@
 (() => {
   const W=800,H=450,G=58,GRAVITY=1500,SPEED=250,JUMP=560;
   const stages=[
-    {name:"경계의 문",boxX:340,switchX:600,exitWorld:"그림자",doorX:720,doorY:370,platforms:{현실:[[38,96,92],[110,280,125],[300,375,185],[390,560,255],[570,650,300],[658,710,345]],그림자:[[250,420,190],[420,457,222],[445,510,245],[500,535,285],[530,700,320],[660,780,370]]}},
-    {name:"엇갈린 발판",boxX:390,switchX:630,exitWorld:"현실",doorX:730,doorY:375,platforms:{현실:[[270,440,195],[458,535,255],[490,545,290],[550,720,325],[620,685,350],[680,790,375]],그림자:[[130,300,130],[305,350,165],[320,395,195],[410,580,260],[590,660,310]]}},
-    {name:"마지막 경계",boxX:270,switchX:615,exitWorld:"그림자",doorX:730,doorY:375,platforms:{현실:[[115,290,130],[302,370,195],[395,570,260],[580,650,320],[660,720,350]],그림자:[[260,435,195],[430,475,225],[450,520,260],[505,550,290],[540,710,325],[670,790,375]]}}
+    {name:"경계의 문",boxX:340,switchX:600,exitWorld:"그림자",doorX:720,doorY:370,checkpoint:{x:420,y:255,world:"현실"},hazard:{world:"그림자",min:555,max:680,y:342,speed:72},sigils:[{x:210,y:154,world:"현실"},{x:475,y:284,world:"현실"},{x:610,y:350,world:"그림자"}],platforms:{현실:[[38,96,92],[110,280,125],[300,375,185],[390,560,255],[570,650,300],[658,710,345]],그림자:[[250,420,190],[420,457,222],[445,510,245],[500,535,285],[530,700,320],[660,780,370]]}},
+    {name:"엇갈린 발판",boxX:390,switchX:630,exitWorld:"현실",doorX:730,doorY:375,checkpoint:{x:475,y:260,world:"그림자"},hazard:{world:"현실",min:585,max:690,y:347,speed:84},sigils:[{x:205,y:158,world:"그림자"},{x:470,y:284,world:"그림자"},{x:625,y:355,world:"현실"}],platforms:{현실:[[270,440,195],[458,535,255],[490,545,290],[550,720,325],[620,685,350],[680,790,375]],그림자:[[130,300,130],[305,350,165],[320,395,195],[410,580,260],[590,660,310]]}},
+    {name:"마지막 경계",boxX:270,switchX:615,exitWorld:"그림자",doorX:730,doorY:375,checkpoint:{x:480,y:260,world:"현실"},hazard:{world:"그림자",min:560,max:690,y:347,speed:96},sigils:[{x:205,y:158,world:"현실"},{x:480,y:284,world:"현실"},{x:615,y:355,world:"그림자"}],platforms:{현실:[[115,290,130],[302,370,195],[395,570,260],[580,650,320],[660,720,350]],그림자:[[260,435,195],[430,475,225],[450,520,260],[505,550,290],[540,710,325],[670,790,375]]}}
   ];
   const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
   const worldBadge=document.getElementById("worldBadge"),worldNameLabel=document.getElementById("worldName");
   const progress=document.getElementById("progress"),stageNameLabel=document.getElementById("stageName"),stageCountLabel=document.getElementById("stageCount");
   const keys=new Set(),particles=[];
-  let stageIndex=0,worldIndex=0,won=false,finished=false,lastTime=0,worldFlash=0;
-  let player,box;
+  let stageIndex=0,worldIndex=0,won=false,finished=false,lastTime=0,worldFlash=0,invulnerable=0;
+  let player,box,collectedSigils,checkpoint,hazard,worldsVisited,worldSwitches;
   const worldName=()=>worldIndex===0?"현실":"그림자";
   const currentStage=()=>stages[stageIndex];
   const platforms=()=>currentStage().platforms[worldName()];
+  const allSigilsCollected=()=>collectedSigils.size===currentStage().sigils.length;
   const resetStage=()=>{
     const s=currentStage();
     player={x:100,y:G,vy:0,direction:1,onGround:true,frameTime:0};
     box={x:s.boxX,y:G+18,vx:0,vy:0};
-    worldIndex=0;won=false;finished=false;worldFlash=0;particles.length=0;keys.clear();updateHud();
+    collectedSigils=new Set();worldsVisited=new Set(["현실"]);worldSwitches=0;checkpoint={x:100,y:G,world:0,active:false};
+    hazard={x:s.hazard.min,direction:1};
+    worldIndex=0;won=false;finished=false;worldFlash=0;invulnerable=0;particles.length=0;keys.clear();updateHud();
   };
   const switchOn=()=>Math.abs(box.x-currentStage().switchX)<27&&Math.abs(box.y-(G+18))<3;
-  const doorOpen=()=>switchOn()&&worldName()===currentStage().exitWorld;
+  const doorOpen=()=>worldSwitches>0&&worldsVisited.size===2&&allSigilsCollected()&&switchOn()&&worldName()===currentStage().exitWorld;
   const updateHud=()=>{
     worldBadge.classList.toggle("shadow",worldIndex===1);
     worldBadge.setAttribute("aria-label",`${worldName()} 세계`);
     worldNameLabel.textContent=`${worldName()} 세계`;
     stageNameLabel.textContent=currentStage().name;
     stageCountLabel.textContent=`${String(stageIndex+1).padStart(2,"0")} / ${String(stages.length).padStart(2,"0")}`;
-    progress.setAttribute("aria-label",`상자 ${switchOn()?"완료":"대기"}, 스위치 ${switchOn()?"완료":"대기"}, 출구 ${doorOpen()?"개방":"잠김"}`);
-    progress.querySelector(".box-objective").classList.toggle("active",switchOn());
+    const sigilLabel=progress.querySelector(".sigil-objective");
+    sigilLabel.textContent=`봉인 조각 ${collectedSigils.size}/${currentStage().sigils.length}`;
+    sigilLabel.classList.toggle("active",allSigilsCollected());
+    const worldObjective=progress.querySelector(".world-objective");
+    worldObjective.textContent=`두 세계 탐사 ${worldSwitches}회`;
+    worldObjective.classList.toggle("active",worldSwitches>0&&worldsVisited.size===2);
+    progress.setAttribute("aria-label",`봉인 조각 ${collectedSigils.size}/${currentStage().sigils.length}, 두 세계 탐사 ${worldSwitches}회 ${worldSwitches>0&&worldsVisited.size===2?"완료":"대기"}, 체크포인트 ${checkpoint.active?"활성":"대기"}, 압력판 ${switchOn()?"작동":"대기"}, 출구 ${doorOpen()?"개방":"잠김"}`);
+    progress.querySelector(".box-objective").classList.toggle("active",checkpoint.active);
     progress.querySelector(".switch-objective").classList.toggle("active",switchOn());
     progress.querySelector(".door-objective").classList.toggle("active",doorOpen());
   };
@@ -117,6 +128,7 @@
   }
   function updateEffects(dt){
     worldFlash=Math.max(0,worldFlash-dt*2.8);
+    invulnerable=Math.max(0,invulnerable-dt);
     for(let i=particles.length-1;i>=0;i--){
       const particle=particles[i];
       particle.life-=dt;particle.x+=particle.vx*dt;particle.y+=particle.vy*dt;particle.vy-=260*dt;
@@ -145,7 +157,7 @@
   function update(dt){
     updateEffects(dt);
     if(won)return;
-    const oldBoxY=box.y,wasGrounded=player.onGround,pushing=keys.has("push");
+    const stage=currentStage(),oldBoxY=box.y,wasGrounded=player.onGround,pushing=keys.has("push");
     const near=Math.abs(player.x-box.x)<58&&Math.abs(player.y-(box.y-18))<16;
     const pushDirection=player.x<box.x?1:-1,oldPlayerX=player.x;
     if(!(pushing&&near))movePlayer(dt);
@@ -164,7 +176,29 @@
       if(box.x+18>left&&box.x-18<right&&oldBoxY-18>=top&&box.y-18<=top&&box.vy<=0){box.y=top+18;box.vy=0;break}
     }
     if(pushing&&near)player.x=box.x-pushDirection*38;
-    const stage=currentStage();
+    for(let i=0;i<stage.sigils.length;i++){
+      const sigil=stage.sigils[i];
+      if(collectedSigils.has(i)||sigil.world!==worldName())continue;
+      if(Math.hypot(player.x-sigil.x,player.y+30-sigil.y)<24){
+        collectedSigils.add(i);spawnBurst(sigil.x,sigil.y,"#ffe69a",14);
+      }
+    }
+    const checkpointTarget=stage.checkpoint;
+    if(!checkpoint.active&&worldName()===checkpointTarget.world&&Math.abs(player.x-checkpointTarget.x)<20&&Math.abs(player.y-checkpointTarget.y)<22){
+      checkpoint={x:checkpointTarget.x,y:checkpointTarget.y,world:worldIndex,active:true};
+      spawnBurst(checkpoint.x,checkpoint.y+24,"#a8ffd8",18);
+    }
+    const hazardConfig=stage.hazard;
+    hazard.x+=hazard.direction*hazardConfig.speed*dt;
+    if(hazard.x>=hazardConfig.max){hazard.x=hazardConfig.max;hazard.direction=-1}
+    else if(hazard.x<=hazardConfig.min){hazard.x=hazardConfig.min;hazard.direction=1}
+    const hazardY=hazardConfig.y+Math.sin(performance.now()/260)*3;
+    if(invulnerable===0&&worldName()===hazardConfig.world&&Math.abs(player.x-hazard.x)<23&&Math.abs(player.y+30-hazardY)<25){
+      const respawn=checkpoint.active?checkpoint:{x:100,y:G,world:0};
+      player.x=respawn.x;player.y=respawn.y;player.vy=0;player.onGround=true;player.direction=1;
+      worldIndex=respawn.world;invulnerable=1.35;worldFlash=.65;keys.clear();
+      spawnBurst(hazard.x,hazardY,"#cbb8ff",18);updateHud();return;
+    }
     if(doorOpen()&&player.x>=stage.doorX&&player.y>=stage.doorY-4){won=true;finished=stageIndex===stages.length-1}
     updateHud();
   }
@@ -185,6 +219,47 @@
   function roundedRect(x,y,width,height,radius,color){
     ctx.fillStyle=color;ctx.beginPath();
     ctx.roundRect(x,H-y-height,width,height,radius);ctx.fill();
+  }
+  function drawSigils(time){
+    const sigils=currentStage().sigils;
+    for(let i=0;i<sigils.length;i++){
+      const sigil=sigils[i];
+      if(collectedSigils.has(i)||sigil.world!==worldName())continue;
+      const x=sigil.x,y=H-(sigil.y+Math.sin(time*2.7+i)*3);
+      ctx.save();ctx.translate(x,y);ctx.rotate(time*.65+i*.8);
+      ctx.shadowColor="#ffe58c";ctx.shadowBlur=18;
+      ctx.fillStyle="#fff1b0";ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(8,0);ctx.lineTo(0,11);ctx.lineTo(-8,0);ctx.closePath();ctx.fill();
+      ctx.shadowBlur=0;ctx.fillStyle="#d6a64e";ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(3,0);ctx.lineTo(0,7);ctx.lineTo(-3,0);ctx.closePath();ctx.fill();
+      ctx.restore();
+    }
+  }
+  function drawCheckpoint(){
+    const stage=currentStage(),target=checkpoint.active?checkpoint:stage.checkpoint;
+    const targetWorld=checkpoint.active?(checkpoint.world===0?"현실":"그림자"):stage.checkpoint.world;
+    if(targetWorld!==worldName())return;
+    const color=checkpoint.active?"#9fffd5":"#e6c982";
+    line(target.x,target.y+2,target.x,target.y+43,"#4b4d59",3);
+    circle(target.x,target.y+3,4,"#d4c08a");
+    polygon([[target.x+2,target.y+42],[target.x+27,target.y+35],[target.x+2,target.y+26]],color);
+    if(checkpoint.active){
+      ctx.save();ctx.globalAlpha=.35+Math.sin(performance.now()/150)*.12;ctx.shadowColor=color;ctx.shadowBlur=16;
+      circle(target.x,target.y+5,7,color);ctx.restore();
+    }
+  }
+  function drawHazard(time){
+    const config=currentStage().hazard;
+    if(config.world!==worldName())return;
+    const x=hazard.x,y=config.y+Math.sin(time*3.2)*3;
+    ctx.save();ctx.globalAlpha=.22;ctx.strokeStyle="#d8c8ff";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x-hazard.direction*8,H-y+2);ctx.lineTo(x-hazard.direction*24,H-y+Math.sin(time*7)*5);ctx.stroke();ctx.restore();
+    const glow=ctx.createRadialGradient(x,H-y,1,x,H-y,27);
+    glow.addColorStop(0,"#fff4ff");glow.addColorStop(.24,"#d8bdff");glow.addColorStop(.6,"#9f78d8aa");glow.addColorStop(1,"#7553ae00");
+    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,H-y,27,0,Math.PI*2);ctx.fill();
+    ctx.save();ctx.shadowColor="#c3a2ff";ctx.shadowBlur=15;
+    ctx.fillStyle="#9f83cf";ctx.beginPath();ctx.ellipse(x,H-y,11,14,Math.sin(time*2)*.12,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;ctx.fillStyle="#302b48";ctx.beginPath();ctx.ellipse(x+hazard.direction*2,H-y+1,6,7,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#fff0b0";ctx.beginPath();ctx.arc(x+hazard.direction*3,H-y+2,2,0,Math.PI*2);ctx.fill();
+    ctx.restore();
   }
   function drawWorld(time){
     const shadow=worldIndex===1;
@@ -299,6 +374,9 @@
         }
       }
     }
+    drawCheckpoint();
+    drawSigils(time);
+    drawHazard(time);
     const sx=currentStage().switchX;
     const activated=switchOn();
     if(activated){ctx.save();ctx.shadowColor="#75ffd0";ctx.shadowBlur=18;roundedRect(sx-25,G-1,50,12,5,"#5ceeb0");ctx.restore()}
@@ -328,6 +406,7 @@
     ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
   }
   function drawPlayer(time){
+    if(invulnerable>0&&Math.floor(invulnerable*14)%2===0)return;
     const x=player.x,y=player.y,face=player.direction;
     const moving=keys.has("left")||keys.has("right");
     const phase=player.frameTime*13,step=moving?Math.sin(phase)*4:0;
@@ -452,6 +531,8 @@
     if(key==="world"){
       if(!won){
         worldIndex=1-worldIndex;worldFlash=1;
+        worldSwitches++;
+        worldsVisited.add(worldName());
         spawnBurst(player.x,player.y+25,worldIndex===1?"#cbb8ff":"#ffe6a3",24);
       }
       updateHud();return;
