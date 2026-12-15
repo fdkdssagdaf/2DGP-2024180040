@@ -88,7 +88,7 @@
   const progress=document.getElementById("progress"),stageNameLabel=document.getElementById("stageName"),stageCountLabel=document.getElementById("stageCount");
   const keys=new Set(),particles=[];
   let stageIndex=0,worldIndex=0,won=false,finished=false,lastTime=0,worldFlash=0,invulnerable=0;
-  let player,box,collectedSigils,checkpoint,hazards,worldsVisited,worldSwitches,hearts;
+  let player,box,collectedSigils,checkpoint,hazards,worldsVisited,worldSwitches,shadowWorldUnlocked,hearts;
   const worldName=()=>worldIndex===0?"현실":"그림자";
   const currentStage=()=>stages[stageIndex];
   const platforms=()=>currentStage().platforms[worldName()];
@@ -99,12 +99,12 @@
     box={x:s.boxX,y:G+18,vx:0,vy:0};
     collectedSigils=new Set();worldsVisited=new Set(["현실"]);worldSwitches=0;checkpoint={x:100,y:G,world:0,active:false};
     hazards=s.hazards.map(config=>({x:config.min,direction:1}));
-    hearts=3;worldIndex=0;won=false;finished=false;worldFlash=0;invulnerable=0;particles.length=0;keys.clear();updateHud();
+    hearts=3;shadowWorldUnlocked=false;worldIndex=0;won=false;finished=false;worldFlash=0;invulnerable=0;particles.length=0;keys.clear();updateHud();
   };
   const switchOn=()=>Math.abs(box.x-currentStage().switchX)<27&&Math.abs(box.y-(G+18))<3;
   // Every stage must be completed in the shadow world. Returning to reality after
   // pressing Z is intentionally not enough to open the exit.
-  const doorOpen=()=>worldSwitches>0&&worldsVisited.size===2&&allSigilsCollected()&&switchOn()&&worldName()==="그림자";
+  const doorOpen=()=>shadowWorldUnlocked&&worldSwitches>0&&worldsVisited.has("그림자")&&allSigilsCollected()&&switchOn()&&worldName()==="그림자";
   const updateHud=()=>{
     worldBadge.classList.toggle("shadow",worldIndex===1);
     worldBadge.setAttribute("aria-label",`${worldName()} 세계`);
@@ -545,6 +545,7 @@
         worldIndex=1-worldIndex;worldFlash=1;
         worldSwitches++;
         worldsVisited.add(worldName());
+        if(worldName()==="그림자")shadowWorldUnlocked=true;
         spawnBurst(player.x,player.y+25,worldIndex===1?"#cbb8ff":"#ffe6a3",24);
       }
       updateHud();return;
