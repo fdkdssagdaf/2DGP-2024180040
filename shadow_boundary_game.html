@@ -305,6 +305,23 @@
     }
     ctx.restore();
   }
+  function drawSceneArchitecture(time){
+    const shadow=worldIndex===1,stone=shadow?"#30294a":"#4e5149",trim=shadow?"#a692e5":"#d7c889";
+    ctx.save();ctx.globalAlpha=.76;
+    for(let i=0;i<3;i++){
+      const x=124+i*327+Math.sin(time*.16+i)*8,top=278+(i%2)*20;
+      rect(x-34,G+3,x-22,top,stone);rect(x+22,G+3,x+34,top+18,stone);rect(x-47,top-7,x+47,top+5,stone);
+      polygon([[x-38,top+4],[x,top+39],[x+38,top+4]],shadow?"#211c37":"#39453f");
+      polygon([[x-29,top+5],[x,top+28],[x+29,top+5]],shadow?"#5e4a87":"#7f8767");
+      line(x,top+5,x,top+28,trim,1.5);
+    }
+    ctx.globalAlpha=.52;
+    for(let i=0;i<7;i++){
+      const x=(i*139+time*(i%2?8:-5))%900-50,y=112+(i*47)%180+Math.sin(time*1.2+i)*8;
+      ctx.save();ctx.translate(x,H-y);ctx.rotate(time*.25+i);polygon([[-10,0],[-3,-18],[9,-26],[15,-7],[4,10]],shadow?"#9276cf":"#b79d63");line(-4,-13,8,4,trim,1);ctx.restore();
+    }
+    ctx.restore();
+  }
   function drawWorld(time){
     const shadow=worldIndex===1;
     const sky=ctx.createLinearGradient(0,0,0,H);
@@ -397,7 +414,7 @@
       line(x,y,x+15,y+2,shadow?"#474052":"#3f5140",2);
       line(x+15,y+2,x+19,y+6,shadow?"#474052":"#3f5140",1);
     }
-    drawWorldDecor(time);
+    drawWorldDecor(time);drawSceneArchitecture(time);
     const platformColor=shadow?"#62557e":"#657b68",accent=shadow?"#b8a2ec":"#d5c77a";
     for(const [left,right,top] of platforms()){
       ctx.save();ctx.globalAlpha=.3;roundedRect(left+3,top-23,right-left,25,5,"#111522");ctx.restore();
@@ -520,6 +537,16 @@
     polygon([[x-10,y+55],[x-8,y+63],[x,y+67],[x+9,y+62],[x+11,y+55],[x+5,y+58],[x,y+60],[x-5,y+58]],worldIndex===1?"#403956":"#354a43");
     line(x-7,y+61,x+7,y+61,worldIndex===1?"#b9a2f0":"#d7c77c",1.5);
     circle(x-5,y+62,1.2,"#fff1b3");circle(x+5,y+62,1.2,"#fff1b3");
+    const armor=worldIndex===1?"#66558f":"#3b6658",trim=worldIndex===1?"#cbb9ff":"#f2d58b";
+    ctx.save();ctx.globalAlpha=.96;
+    polygon([[x-15,y+37],[x-26,y+42],[x-22,y+52],[x-10,y+48]],armor);
+    polygon([[x+15,y+37],[x+26,y+42],[x+22,y+52],[x+10,y+48]],armor);
+    line(x-21,y+43,x-13,y+48,trim,2);line(x+21,y+43,x+13,y+48,trim,2);
+    polygon([[x-11,y+49],[x,y+43],[x+11,y+49],[x+8,y+62],[x,y+66],[x-8,y+62]],worldIndex===1?"#342d55":"#28483e");
+    polygon([[x-5,y+52],[x,y+48],[x+5,y+52],[x+3,y+61],[x,y+63],[x-3,y+61]],trim);
+    ctx.shadowColor=trim;ctx.shadowBlur=12;circle(x,y+56,3,worldIndex===1?"#dcd2ff":"#fff1a6");ctx.shadowBlur=0;
+    polygon([[x-11,y+65],[x-18,y+75],[x-8,y+70],[x,y+77],[x+8,y+70],[x+18,y+75],[x+11,y+65]],worldIndex===1?"#24233e":"#23362f");
+    ctx.restore();
     ctx.restore();
   }
   function drawEffects(){
