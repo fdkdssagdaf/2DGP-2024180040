@@ -32,5 +32,5 @@ HTML 파일을 브라우저에서 열거나, VSCode에서 `play_game.bat`을 실
 
 ## 개발 기록
 
-[게임 파일 개발 커밋 기록 보기](../../commits/main/Submissions/ShadowBoundary/shadow_boundary_game.html)
+[게임 파일 개발 커밋 기록 보기](../../commits/main/shadow_boundary_game.html)
 
