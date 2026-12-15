@@ -150,7 +150,7 @@
     if(!audioContext||!musicMaster)return;
     const start=audioContext.currentTime+delay,osc=audioContext.createOscillator(),gain=audioContext.createGain();
     osc.type="triangle";osc.frequency.setValueAtTime(frequency,start);osc.detune.setValueAtTime(worldIndex===1?7:-4,start);
-    gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.045,start+.08);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+    gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.12,start+.08);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
     osc.connect(gain).connect(musicMaster);osc.start(start);osc.stop(start+duration+.05);
   }
   function startMusic(){
@@ -158,9 +158,9 @@
     audioContext=new (window.AudioContext||window.webkitAudioContext)();
     musicMaster=audioContext.createGain();musicMaster.gain.value=.42;musicMaster.connect(audioContext.destination);
     const drone=audioContext.createOscillator(),droneGain=audioContext.createGain(),air=audioContext.createOscillator(),airGain=audioContext.createGain();
-    drone.type="sine";drone.frequency.value=55;droneGain.gain.value=.055;air.type="triangle";air.frequency.value=110;airGain.gain.value=.018;
+    drone.type="sine";drone.frequency.value=55;droneGain.gain.value=.16;air.type="triangle";air.frequency.value=110;airGain.gain.value=.055;
     drone.connect(droneGain).connect(musicMaster);air.connect(airGain).connect(musicMaster);drone.start();air.start();
-    musicOn=true;document.querySelector('[data-key="music"]').setAttribute("aria-label","배경음악 끄기");
+    musicOn=true;audioContext.resume();document.querySelector('[data-key="music"]').setAttribute("aria-label","배경음악 끄기");
     const phrase=[55,65.41,73.42,82.41,73.42,65.41];
     let step=0;const tick=()=>{if(!musicOn)return;playMusicNote(phrase[step%phrase.length]*(worldIndex===1?1.5:1),1.8,0);playMusicNote(phrase[(step+2)%phrase.length]*2,1.1,.45);step++;};
     tick();musicTimer=setInterval(tick,1800);
