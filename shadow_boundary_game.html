@@ -173,8 +173,8 @@
       else if(oldPlayerX>box.x&&player.x-18<box.x+18)player.x=box.x+36;
     }
     if(pushing&&near)player.direction=pushDirection;
-    if(pushing&&near)box.vx+=pushDirection*720*dt;
-    box.vx=Math.max(-220,Math.min(220,box.vx*0.8));
+    if(pushing&&near)box.vx+=pushDirection*1200*dt;
+    box.vx=Math.max(-360,Math.min(360,box.vx*0.86));
     box.x=Math.max(25,Math.min(W-25,box.x+box.vx*dt));
     box.vy-=GRAVITY*dt;box.y+=box.vy*dt;
     if(box.y-18<G){box.y=G+18;box.vy=0}
