@@ -64,7 +64,7 @@
       </div>
     </div>
   </div>
-  <p class="hint">Z를 눌러 그림자 세계로 들어가야 게임이 시작됩니다. 퍼즐을 완성한 뒤 열린 문으로 들어가면 다음 스테이지입니다.<br><kbd>←</kbd> <kbd>→</kbd> 이동&nbsp; <kbd>Space</kbd> 점프&nbsp; <kbd>E</kbd> 상자 밀기&nbsp; <kbd>Z</kbd> 세계 전환&nbsp; <kbd>R</kbd> 재시작</p>
+  <p class="hint">현실 세계에서 이동·점프하며 진행하고, Z로 그림자 세계를 전환하지 않으면 출구를 열 수 없습니다.<br><kbd>←</kbd> <kbd>→</kbd> 이동&nbsp; <kbd>Space</kbd> 점프&nbsp; <kbd>E</kbd> 상자 밀기&nbsp; <kbd>Z</kbd> 세계 전환&nbsp; <kbd>R</kbd> 재시작</p>
   <div class="controls" aria-label="터치 조작">
     <button data-key="left" aria-label="왼쪽 이동">←</button>
     <button data-key="right" aria-label="오른쪽 이동">→</button>
@@ -144,7 +144,6 @@
     }
   }
   function movePlayer(dt){
-    if(!realmStarted)return;
     let moving=0;
     if(keys.has("left"))moving--;
     if(keys.has("right"))moving++;
