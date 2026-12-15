@@ -46,7 +46,7 @@
   <header>
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">◐</div>
-      <div><p class="eyebrow">A REALM BETWEEN WORLDS</p><h1>그림자 경계</h1></div>
+      <div><p class="eyebrow">ACT I · THE VEIL</p><h1>그림자 경계</h1></div>
     </div>
     <div class="world-pill" id="worldBadge" role="status" aria-label="현실 세계"><span class="world-dot"></span><span id="worldName">현실 세계</span></div>
   </header>
@@ -64,7 +64,7 @@
       </div>
     </div>
   </div>
-  <p class="hint">현실에서 점프한 뒤 공중에서 Z를 눌러 그림자 발판으로 올라가세요. 봉인 조각을 전부 모으면 전환 횟수가 부족해도 출구가 열립니다.<br><kbd>←</kbd> <kbd>→</kbd> 이동&nbsp; <kbd>Space</kbd> 점프&nbsp; <kbd>E</kbd> 상자 밀기&nbsp; <kbd>Z</kbd> 세계 전환&nbsp; <kbd>R</kbd> 재시작</p>
+  <p class="hint">봉인 조각을 모아 그림자 문을 여세요. 현실에서 뛰어오른 순간 <kbd>Z</kbd>를 누르면 그림자 발판으로 건너갈 수 있습니다.<br><kbd>←</kbd> <kbd>→</kbd> 이동&nbsp; <kbd>Space</kbd> 점프&nbsp; <kbd>E</kbd> 상자 밀기&nbsp; <kbd>Z</kbd> 세계 전환&nbsp; <kbd>R</kbd> 재시작</p>
   <div class="controls" aria-label="터치 조작">
     <button data-key="left" aria-label="왼쪽 이동">←</button>
     <button data-key="right" aria-label="오른쪽 이동">→</button>
@@ -114,8 +114,6 @@
     const heights=[G,...platforms().filter(([left,right])=>x>=left&&x<=right).map(([, ,top])=>top)];
     return heights.some(top=>Math.abs(box.y-(top+18))<4);
   };
-  // Every stage must be completed in the shadow world. Returning to reality after
-  // pressing Z is intentionally not enough to open the exit.
   const doorOpen=()=>shadowWorldUnlocked&&airShifts>0&&worldsVisited.has("그림자")&&allSigilsCollected()&&switchOn()&&worldIndex===1&&worldName()==="그림자";
   const updateHud=()=>{
     worldBadge.classList.toggle("shadow",worldIndex===1);
@@ -128,9 +126,9 @@
     sigilLabel.classList.toggle("active",allSigilsCollected());
     const worldObjective=progress.querySelector(".world-objective");
     const stage=currentStage();
-    worldObjective.textContent=`세계 전환 ${worldSwitches}/${stage.switchGoal}회 · 조각 ${allSigilsCollected()?"완료":"수집 중"}`;
+    worldObjective.textContent=`세계 전환 ${worldSwitches}회 · 조각 ${allSigilsCollected()?"완료":"수집 중"}`;
     worldObjective.classList.toggle("active",allSigilsCollected()&&airShifts>0);
-    progress.setAttribute("aria-label",`봉인 조각 ${collectedSigils.size}/${stage.sigils.length}, 세계 전환 ${worldSwitches}/${stage.switchGoal}회, 조각 ${allSigilsCollected()?"완료":"수집 중"}, 공중 전환 ${airShifts>0?"완료":"필수"}, 체크포인트 ${checkpoint.active?"활성":"대기"}, 압력판 ${switchOn()?"작동":"대기"}, 출구 ${doorOpen()?"개방":"잠김"}`);
+    progress.setAttribute("aria-label",`봉인 조각 ${collectedSigils.size}/${stage.sigils.length}, 세계 전환 ${worldSwitches}회, 조각 ${allSigilsCollected()?"완료":"수집 중"}, 공중 전환 ${airShifts>0?"완료":"필수"}, 체크포인트 ${checkpoint.active?"활성":"대기"}, 압력판 ${switchOn()?"작동":"대기"}, 출구 ${doorOpen()?"개방":"잠김"}`);
     progress.querySelector(".box-objective").classList.toggle("active",checkpoint.active);
     progress.querySelector(".switch-objective").classList.toggle("active",switchOn());
     progress.querySelector(".health-objective").textContent=`생명 ${hearts}/3`;
@@ -502,7 +500,6 @@
     ctx.save();ctx.globalAlpha=.35;ctx.fillStyle="#05070b";ctx.beginPath();ctx.ellipse(x,H-y+2,14,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
     if(shadow){const aura=ctx.createRadialGradient(x,H-y-32,2,x,H-y-32,35);aura.addColorStop(0,"#c3afff48");aura.addColorStop(1,"#c3afff00");ctx.fillStyle=aura;ctx.fillRect(x-40,H-y-74,80,80)}
     ctx.save();ctx.translate(x,H-y);ctx.scale(face*.66,.66);ctx.translate(-x,-(H-y));
-    // long twin-tail silhouette and floating ribbon
     polygon([[x-10,y+45],[x-23,y+58],[x-25,y+25],[x-17,y+9],[x-9,y+21]],hair);
     polygon([[x+10,y+45],[x+23,y+58],[x+25,y+25],[x+17,y+9],[x+9,y+21]],hair);
     line(x-20,y+39,x-30,y+21,rim,2);line(x+20,y+39,x+30,y+21,rim,2);
@@ -511,18 +508,15 @@
     line(x-8,y+4,x-15,y+3,"#05070b",5);line(x+8,y+4,x+15,y+3,"#05070b",5);
     polygon([[x-14,y+16],[x-21,y+37],[x-10,y+41],[x-4,y+34],[x,y+43],[x+5,y+34],[x+11,y+41],[x+21,y+37],[x+14,y+16]],uniform);
     for(let i=-2;i<=2;i++)line(x+i*6,y+20,x+i*7,y+37,rim,1);
-    // fitted jacket, sailor collar and red-violet ribbon
     roundedRect(x-13,y+34,26,23,6,uniform);polygon([[x-12,y+50],[x,y+41],[x+12,y+50],[x+6,y+55],[x,y+49],[x-6,y+55]],rim);
     polygon([[x-7,y+48],[x,y+42],[x+7,y+48],[x+4,y+51],[x,y+47],[x-4,y+51]],"#0a0b12");
     polygon([[x-4,y+38],[x,y+29],[x+4,y+38],[x+8,y+34],[x+2,y+43],[x,y+40],[x-2,y+43],[x-8,y+34]],shadow?"#8d60b2":"#b84f72");
     line(x-13,y+39,x-23,y+47,"#07090f",5);line(x+13,y+39,x+23,y+47,"#07090f",5);
-    // anime face, bangs, luminous eyes and hair ornaments
     circle(x,y+67,15,hair);polygon([[x-14,y+64],[x-10,y+49],[x,y+44],[x+11,y+50],[x+14,y+64],[x+7,y+57],[x+3,y+65],[x-2,y+56],[x-8,y+65]],hair);
     polygon([[x-10,y+62],[x-7,y+52],[x+4,y+50],[x+11,y+58],[x+8,y+68],[x-3,y+70]],shadow?"#c6b5c8":"#c4d0c8");
     polygon([[x-9,y+63],[x-4,y+57],[x,y+63],[x+3,y+53],[x+9,y+61],[x+7,y+67],[x-4,y+68]],hair);
     line(x-7,y+61,x-2,y+61,rim,1.5);line(x+3,y+61,x+8,y+60,rim,1.5);
     circle(x-3,y+60,1.6,shadow?"#e4d5ff":"#bafff5");circle(x+5,y+60,1.6,shadow?"#e4d5ff":"#bafff5");
-    // charm staff and orbiting sigil
     line(x+16,y+6,x+18,y+77,"#161522",3);line(x+16,y+7,x+18,y+77,rim,1);
     ctx.save();ctx.shadowColor=rim;ctx.shadowBlur=9;circle(x+18,y+81,5,rim);ctx.restore();
     ctx.save();ctx.translate(x-25,H-y-70);ctx.rotate(time*1.8);ctx.strokeStyle=rim;ctx.lineWidth=1.5;ctx.strokeRect(-5,-5,10,10);ctx.restore();
@@ -537,7 +531,6 @@
     ctx.save();ctx.globalAlpha=.38;ctx.fillStyle="#05070b";ctx.beginPath();ctx.ellipse(x,H-y+2,15,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
     if(shadow){const aura=ctx.createRadialGradient(x,H-y-30,2,x,H-y-30,34);aura.addColorStop(0,"#b6a4ff45");aura.addColorStop(1,"#b6a4ff00");ctx.fillStyle=aura;ctx.fillRect(x-38,H-y-68,76,76)}
     ctx.save();ctx.translate(x,H-y-bob);ctx.scale(face*.66,.66);ctx.translate(-x,-(H-y-bob));
-    // flowing coat tails
     polygon([[x-12,y+26],[x-25,y+37+step*.25],[x-22,y+68],[x-10,y+61],[x-3,y+74],[x+1,y+45]],ink);
     polygon([[x+10,y+27],[x+23,y+38-step*.2],[x+25,y+68],[x+10,y+61],[x+2,y+74],[x-1,y+45]],coat);
     line(x-18,y+43,x-23,y+61,accent,1.5);line(x+17,y+43,x+22,y+61,accent,1.5);
