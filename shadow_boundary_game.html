@@ -64,13 +64,14 @@
       </div>
     </div>
   </div>
-  <p class="hint">봉인 조각을 모아 그림자 문을 여세요. 현실에서 뛰어오른 순간 <kbd>Z</kbd>를 누르면 그림자 발판으로 건너갈 수 있습니다.<br><kbd>←</kbd> <kbd>→</kbd> 이동&nbsp; <kbd>Space</kbd> 점프&nbsp; <kbd>E</kbd> 상자 밀기&nbsp; <kbd>Z</kbd> 세계 전환&nbsp; <kbd>R</kbd> 재시작</p>
+  <p class="hint">봉인 조각을 모아 그림자 문을 여세요. 현실에서 뛰어오른 순간 <kbd>Z</kbd>를 누르면 그림자 발판으로 건너갈 수 있습니다.<br><kbd>←</kbd> <kbd>→</kbd> 이동&nbsp; <kbd>Space</kbd> 점프&nbsp; <kbd>E</kbd> 상자 밀기&nbsp; <kbd>Z</kbd> 세계 전환&nbsp; <kbd>M</kbd> 음악&nbsp; <kbd>R</kbd> 재시작</p>
   <div class="controls" aria-label="터치 조작">
     <button data-key="left" aria-label="왼쪽 이동">←</button>
     <button data-key="right" aria-label="오른쪽 이동">→</button>
     <button data-key="jump" aria-label="점프">↑</button>
     <button data-key="world" aria-label="세계 전환">◐</button>
     <button data-key="push" aria-label="상자 밀기">⇆</button>
+    <button data-key="music" aria-label="배경음악 켜기">♫</button>
     <button data-key="restart" aria-label="스테이지 재시작">↻</button>
   </div>
 </main>
@@ -89,6 +90,7 @@
   const keys=new Set(),particles=[];
   let stageIndex=0,worldIndex=0,won=false,finished=false,lastTime=0,worldFlash=0,invulnerable=0;
   let player,box,collectedSigils,nextSigilIndex,checkpoint,hazards,worldsVisited,worldSwitches,airShifts,lastJumpAt,shadowWorldUnlocked,realmStarted,hearts;
+  let audioContext=null,musicMaster=null,musicTimer=null,musicOn=false;
   const worldName=()=>worldIndex===0?"현실":"그림자";
   const currentStage=()=>stages[stageIndex];
   const movingPlatformRects=()=>{
@@ -143,6 +145,29 @@
       const life=.32+Math.random()*.38;
       particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed+24,life,maxLife:life,size:1.5+Math.random()*2.5,color});
     }
+  }
+  function playMusicNote(frequency,duration=.9,delay=0){
+    if(!audioContext||!musicMaster)return;
+    const start=audioContext.currentTime+delay,osc=audioContext.createOscillator(),gain=audioContext.createGain();
+    osc.type="triangle";osc.frequency.setValueAtTime(frequency,start);osc.detune.setValueAtTime(worldIndex===1?7:-4,start);
+    gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.045,start+.08);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+    osc.connect(gain).connect(musicMaster);osc.start(start);osc.stop(start+duration+.05);
+  }
+  function startMusic(){
+    if(musicOn){if(audioContext?.state==="suspended")audioContext.resume();return}
+    audioContext=new (window.AudioContext||window.webkitAudioContext)();
+    musicMaster=audioContext.createGain();musicMaster.gain.value=.42;musicMaster.connect(audioContext.destination);
+    const drone=audioContext.createOscillator(),droneGain=audioContext.createGain(),air=audioContext.createOscillator(),airGain=audioContext.createGain();
+    drone.type="sine";drone.frequency.value=55;droneGain.gain.value=.055;air.type="triangle";air.frequency.value=110;airGain.gain.value=.018;
+    drone.connect(droneGain).connect(musicMaster);air.connect(airGain).connect(musicMaster);drone.start();air.start();
+    musicOn=true;document.querySelector('[data-key="music"]').setAttribute("aria-label","배경음악 끄기");
+    const phrase=[55,65.41,73.42,82.41,73.42,65.41];
+    let step=0;const tick=()=>{if(!musicOn)return;playMusicNote(phrase[step%phrase.length]*(worldIndex===1?1.5:1),1.8,0);playMusicNote(phrase[(step+2)%phrase.length]*2,1.1,.45);step++;};
+    tick();musicTimer=setInterval(tick,1800);
+  }
+  function stopMusic(){
+    musicOn=false;if(musicTimer){clearInterval(musicTimer);musicTimer=null}const closingContext=audioContext;if(musicMaster&&closingContext){musicMaster.gain.exponentialRampToValueAtTime(.0001,closingContext.currentTime+.18);setTimeout(()=>closingContext.close(),240)}audioContext=null;musicMaster=null;
+    document.querySelector('[data-key="music"]').setAttribute("aria-label","배경음악 켜기");
   }
   function updateEffects(dt){
     worldFlash=Math.max(0,worldFlash-dt*2.8);
@@ -700,6 +725,8 @@
     }
   }
   function press(key){
+    if(key!=="music")startMusic();
+    if(key==="music"){if(musicOn)stopMusic();else startMusic();return}
     if(key==="world"){
       if(!won){
         const airborne=worldIndex===0&&(player.y>G+12||performance.now()-lastJumpAt<900);
@@ -726,6 +753,7 @@
     if(key==="ArrowUp"||key===" ")return"jump";
     if(key.toLowerCase()==="z")return"world";
     if(key.toLowerCase()==="e")return"push";
+    if(key.toLowerCase()==="m")return"music";
     if(key.toLowerCase()==="r")return"restart";
     if(key==="Enter")return"enter";
     return"";
