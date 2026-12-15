@@ -123,7 +123,9 @@
     progress.querySelector(".switch-objective").classList.toggle("active",switchOn());
     progress.querySelector(".health-objective").textContent=`생명 ${hearts}/3`;
     progress.querySelector(".health-objective").classList.toggle("active",hearts===3);
-    progress.querySelector(".door-objective").classList.toggle("active",doorOpen());
+    const doorObjective=progress.querySelector(".door-objective");
+    doorObjective.textContent=`출구 ${doorOpen()?"개방":"잠김"}`;
+    doorObjective.classList.toggle("active",doorOpen());
   };
   function spawnBurst(x,y,color,count){
     for(let i=0;i<count;i++){
@@ -210,7 +212,10 @@
         spawnBurst(hazard.x,hazardY,"#cbb8ff",18);updateHud();return;
       }
     }
-    if(doorOpen()&&player.x>=stage.doorX&&player.y>=stage.doorY-4){won=true;finished=stageIndex===stages.length-1}
+    if(player.x>=stage.doorX-20&&player.y>=stage.doorY-4){
+      if(doorOpen()){won=true;finished=stageIndex===stages.length-1}
+      else{player.x=stage.doorX-25;player.vx=0;spawnBurst(stage.doorX,stage.doorY+35,"#e2a878",4)}
+    }
     updateHud();
   }
   function rect(x1,y1,x2,y2,color){
