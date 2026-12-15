@@ -275,6 +275,36 @@
       ctx.restore();
     }
   }
+  function drawWorldDecor(time){
+    const shadow=worldIndex===1;
+    ctx.save();ctx.globalAlpha=.72;
+    for(let i=0;i<5;i++){
+      const x=70+i*171+Math.sin(time*.18+i)*5;
+      const y=215+(i%2)*33;
+      if(shadow){
+        line(x,y-30,x,y+29,"#26263e",4);
+        polygon([[x-24,y-8],[x-10,y+20],[x+8,y+30],[x+25,y+5],[x+13,y-20],[x-8,y-25]],"#32304b");
+        line(x-13,y+8,x+14,y+17,"#665486",2);
+        circle(x+20,y+20,3,"#b9a2ff");
+      }else{
+        line(x,y-33,x,y+27,"#4f5947",4);
+        polygon([[x-25,y-4],[x-10,y+22],[x+8,y+30],[x+24,y+7],[x+12,y-18],[x-8,y-24]],"#758a68");
+        line(x-13,y+8,x+13,y+15,"#bbc486",2);
+        circle(x+19,y+19,3,"#f5df9a");
+      }
+      ctx.globalAlpha=.18+Math.sin(time*2+i)*.08;
+      circle(x+20,y+20,11,shadow?"#a98cff":"#ffe3a0");
+      ctx.globalAlpha=.72;
+    }
+    for(let i=0;i<4;i++){
+      const x=(i*233+90+Math.sin(time*.35+i)*18)%W;
+      const y=252+(i%3)*31;
+      ctx.strokeStyle=shadow?"#9b85cc":"#d6c77c";ctx.lineWidth=1.5;ctx.globalAlpha=.4;
+      ctx.beginPath();ctx.moveTo(x,y+16);ctx.lineTo(x+Math.sin(time+i)*8,y);ctx.stroke();
+      ctx.globalAlpha=.8;circle(x+Math.sin(time+i)*8,y,2.5,shadow?"#d9c8ff":"#fff0b6");
+    }
+    ctx.restore();
+  }
   function drawWorld(time){
     const shadow=worldIndex===1;
     const sky=ctx.createLinearGradient(0,0,0,H);
@@ -367,6 +397,7 @@
       line(x,y,x+15,y+2,shadow?"#474052":"#3f5140",2);
       line(x+15,y+2,x+19,y+6,shadow?"#474052":"#3f5140",1);
     }
+    drawWorldDecor(time);
     const platformColor=shadow?"#62557e":"#657b68",accent=shadow?"#b8a2ec":"#d5c77a";
     for(const [left,right,top] of platforms()){
       ctx.save();ctx.globalAlpha=.3;roundedRect(left+3,top-23,right-left,25,5,"#111522");ctx.restore();
@@ -434,6 +465,12 @@
       ctx.fillStyle=aura;ctx.fillRect(x-44,H-y-74,88,88);
     }
     ctx.save();ctx.translate(x,H-y-bob);ctx.scale(face,1);ctx.translate(-x,-(H-y-bob));
+    const metal=worldIndex===1?"#b8a8df":"#c5d0c0";
+    polygon([[x-14,y+39],[x-25,y+31],[x-29,y+8],[x-20,y-5],[x-12,y+7],[x-8,y+26]],worldIndex===1?"#302b4a":"#29483f");
+    polygon([[x-21,y+26],[x-28,y+12],[x-23,y+5],[x-16,y+14]],worldIndex===1?"#776a9d":"#6d987d");
+    line(x+14,y+28,x+28,y+53,"#6f4a38",4);line(x+14,y+28,x+28,y+53,metal,2);
+    polygon([[x+27,y+55],[x+34,y+65],[x+25,y+61],[x+20,y+52]],metal);
+    circle(x+28,y+40,3,worldIndex===1?"#d2c4ff":"#f0d98b");
     polygon([[x-8,y+16],[x-20,y+31+step*.25],[x-17,y+9],[x-10,y+5]],worldIndex===1?"#554767":"#765040");
     polygon([[x-15,y+12],[x-21,y+25+step*.2],[x-16,y+8]],worldIndex===1?"#87709b":"#bd8150");
     line(x-6,y+11+step,x-8-step,y+1,edge,7);
