@@ -64,7 +64,7 @@
       </div>
     </div>
   </div>
-  <p class="hint">Z로 그림자 세계에 들어가 퍼즐을 완성한 뒤 열린 문으로 들어가면 다음 스테이지입니다.<br><kbd>←</kbd> <kbd>→</kbd> 이동&nbsp; <kbd>Space</kbd> 점프&nbsp; <kbd>E</kbd> 상자 밀기&nbsp; <kbd>Z</kbd> 세계 전환&nbsp; <kbd>R</kbd> 재시작</p>
+  <p class="hint">Z를 눌러 그림자 세계로 들어가야 게임이 시작됩니다. 퍼즐을 완성한 뒤 열린 문으로 들어가면 다음 스테이지입니다.<br><kbd>←</kbd> <kbd>→</kbd> 이동&nbsp; <kbd>Space</kbd> 점프&nbsp; <kbd>E</kbd> 상자 밀기&nbsp; <kbd>Z</kbd> 세계 전환&nbsp; <kbd>R</kbd> 재시작</p>
   <div class="controls" aria-label="터치 조작">
     <button data-key="left" aria-label="왼쪽 이동">←</button>
     <button data-key="right" aria-label="오른쪽 이동">→</button>
@@ -88,7 +88,7 @@
   const progress=document.getElementById("progress"),stageNameLabel=document.getElementById("stageName"),stageCountLabel=document.getElementById("stageCount");
   const keys=new Set(),particles=[];
   let stageIndex=0,worldIndex=0,won=false,finished=false,lastTime=0,worldFlash=0,invulnerable=0;
-  let player,box,collectedSigils,nextSigilIndex,checkpoint,hazards,worldsVisited,worldSwitches,shadowWorldUnlocked,hearts;
+  let player,box,collectedSigils,nextSigilIndex,checkpoint,hazards,worldsVisited,worldSwitches,shadowWorldUnlocked,realmStarted,hearts;
   const worldName=()=>worldIndex===0?"현실":"그림자";
   const currentStage=()=>stages[stageIndex];
   const platforms=()=>currentStage().platforms[worldName()];
@@ -99,7 +99,7 @@
     box={x:s.boxX,y:G+18,vx:0,vy:0};
     collectedSigils=new Set();nextSigilIndex=0;worldsVisited=new Set(["현실"]);worldSwitches=0;checkpoint={x:100,y:G,world:0,active:false};
     hazards=s.hazards.map(config=>({x:config.min,direction:1}));
-    hearts=3;shadowWorldUnlocked=false;worldIndex=0;won=false;finished=false;worldFlash=0;invulnerable=0;particles.length=0;keys.clear();updateHud();
+    hearts=3;shadowWorldUnlocked=false;realmStarted=false;worldIndex=0;won=false;finished=false;worldFlash=0;invulnerable=0;particles.length=0;keys.clear();updateHud();
   };
   const switchOn=()=>Math.abs(box.x-currentStage().switchX)<27&&Math.abs(box.y-(G+18))<3;
   // Every stage must be completed in the shadow world. Returning to reality after
@@ -144,6 +144,7 @@
     }
   }
   function movePlayer(dt){
+    if(!realmStarted)return;
     let moving=0;
     if(keys.has("left"))moving--;
     if(keys.has("right"))moving++;
@@ -622,7 +623,7 @@
         worldIndex=1-worldIndex;worldFlash=1;
         worldSwitches++;
         worldsVisited.add(worldName());
-        if(worldName()==="그림자")shadowWorldUnlocked=true;
+        if(worldName()==="그림자"){shadowWorldUnlocked=true;realmStarted=true}
         spawnBurst(player.x,player.y+25,worldIndex===1?"#cbb8ff":"#ffe6a3",24);
       }
       updateHud();return;
