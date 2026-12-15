@@ -64,7 +64,7 @@
       </div>
     </div>
   </div>
-  <p class="hint">봉인 조각 3개를 모으고 상자를 압력판에 올리세요. 수호자에게 닿으면 체크포인트로 돌아갑니다.<br><kbd>←</kbd> <kbd>→</kbd> 이동&nbsp; <kbd>Space</kbd> 점프&nbsp; <kbd>E</kbd> 상자 밀기&nbsp; <kbd>Z</kbd> 세계 전환&nbsp; <kbd>R</kbd> 재시작</p>
+  <p class="hint">Z로 그림자 세계에 들어가 퍼즐을 완성한 뒤 열린 문으로 들어가면 다음 스테이지입니다.<br><kbd>←</kbd> <kbd>→</kbd> 이동&nbsp; <kbd>Space</kbd> 점프&nbsp; <kbd>E</kbd> 상자 밀기&nbsp; <kbd>Z</kbd> 세계 전환&nbsp; <kbd>R</kbd> 재시작</p>
   <div class="controls" aria-label="터치 조작">
     <button data-key="left" aria-label="왼쪽 이동">←</button>
     <button data-key="right" aria-label="오른쪽 이동">→</button>
@@ -213,8 +213,11 @@
       }
     }
     if(player.x>=stage.doorX-20&&player.y>=stage.doorY-4){
-      if(doorOpen()){won=true;finished=stageIndex===stages.length-1}
-      else{player.x=stage.doorX-25;player.vx=0;spawnBurst(stage.doorX,stage.doorY+35,"#e2a878",4)}
+      if(doorOpen()){
+        spawnBurst(stage.doorX,stage.doorY+35,"#9fffe0",28);
+        if(stageIndex<stages.length-1){stageIndex++;resetStage();return}
+        won=true;finished=true;
+      }else{player.x=stage.doorX-25;player.vx=0;spawnBurst(stage.doorX,stage.doorY+35,"#e2a878",4)}
     }
     updateHud();
   }
