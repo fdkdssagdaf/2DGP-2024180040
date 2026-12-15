@@ -64,7 +64,7 @@
       </div>
     </div>
   </div>
-  <p class="hint">현실 세계에서 이동·점프하며 진행하고, Z로 그림자 세계를 전환하지 않으면 출구를 열 수 없습니다.<br><kbd>←</kbd> <kbd>→</kbd> 이동&nbsp; <kbd>Space</kbd> 점프&nbsp; <kbd>E</kbd> 상자 밀기&nbsp; <kbd>Z</kbd> 세계 전환&nbsp; <kbd>R</kbd> 재시작</p>
+  <p class="hint">현실에서 점프한 뒤 공중에서 Z를 눌러 그림자 발판으로 올라가세요. 공중 전환 없이는 출구를 열 수 없습니다.<br><kbd>←</kbd> <kbd>→</kbd> 이동&nbsp; <kbd>Space</kbd> 점프&nbsp; <kbd>E</kbd> 상자 밀기&nbsp; <kbd>Z</kbd> 세계 전환&nbsp; <kbd>R</kbd> 재시작</p>
   <div class="controls" aria-label="터치 조작">
     <button data-key="left" aria-label="왼쪽 이동">←</button>
     <button data-key="right" aria-label="오른쪽 이동">→</button>
@@ -88,7 +88,7 @@
   const progress=document.getElementById("progress"),stageNameLabel=document.getElementById("stageName"),stageCountLabel=document.getElementById("stageCount");
   const keys=new Set(),particles=[];
   let stageIndex=0,worldIndex=0,won=false,finished=false,lastTime=0,worldFlash=0,invulnerable=0;
-  let player,box,collectedSigils,nextSigilIndex,checkpoint,hazards,worldsVisited,worldSwitches,shadowWorldUnlocked,realmStarted,hearts;
+  let player,box,collectedSigils,nextSigilIndex,checkpoint,hazards,worldsVisited,worldSwitches,airShifts,lastJumpAt,shadowWorldUnlocked,realmStarted,hearts;
   const worldName=()=>worldIndex===0?"현실":"그림자";
   const currentStage=()=>stages[stageIndex];
   const platforms=()=>currentStage().platforms[worldName()];
@@ -97,14 +97,14 @@
     const s=currentStage();
     player={x:100,y:G,vy:0,direction:1,onGround:true,frameTime:0};
     box={x:s.boxX,y:G+18,vx:0,vy:0};
-    collectedSigils=new Set();nextSigilIndex=0;worldsVisited=new Set(["현실"]);worldSwitches=0;checkpoint={x:100,y:G,world:0,active:false};
+    collectedSigils=new Set();nextSigilIndex=0;worldsVisited=new Set(["현실"]);worldSwitches=0;airShifts=0;lastJumpAt=0;checkpoint={x:100,y:G,world:0,active:false};
     hazards=s.hazards.map(config=>({x:config.min,direction:1}));
     hearts=3;shadowWorldUnlocked=false;realmStarted=false;worldIndex=0;won=false;finished=false;worldFlash=0;invulnerable=0;particles.length=0;keys.clear();updateHud();
   };
   const switchOn=()=>Math.abs(box.x-currentStage().switchX)<27&&Math.abs(box.y-(G+18))<3;
   // Every stage must be completed in the shadow world. Returning to reality after
   // pressing Z is intentionally not enough to open the exit.
-  const doorOpen=()=>shadowWorldUnlocked&&worldSwitches>=currentStage().switchGoal&&worldsVisited.has("그림자")&&allSigilsCollected()&&switchOn()&&worldIndex===1&&worldName()==="그림자";
+  const doorOpen=()=>shadowWorldUnlocked&&airShifts>0&&worldSwitches>=currentStage().switchGoal&&worldsVisited.has("그림자")&&allSigilsCollected()&&switchOn()&&worldIndex===1&&worldName()==="그림자";
   const updateHud=()=>{
     worldBadge.classList.toggle("shadow",worldIndex===1);
     worldBadge.setAttribute("aria-label",`${worldName()} 세계`);
@@ -116,9 +116,9 @@
     sigilLabel.classList.toggle("active",allSigilsCollected());
     const worldObjective=progress.querySelector(".world-objective");
     const stage=currentStage(),switchReady=worldSwitches>=stage.switchGoal&&worldsVisited.size===2;
-    worldObjective.textContent=`세계 전환 ${worldSwitches}/${stage.switchGoal}회`;
-    worldObjective.classList.toggle("active",switchReady);
-    progress.setAttribute("aria-label",`봉인 조각 ${collectedSigils.size}/${stage.sigils.length}, 세계 전환 ${worldSwitches}/${stage.switchGoal}회 ${switchReady?"완료":"대기"}, 체크포인트 ${checkpoint.active?"활성":"대기"}, 압력판 ${switchOn()?"작동":"대기"}, 출구 ${doorOpen()?"개방":"잠김"}`);
+    worldObjective.textContent=`세계 전환 ${worldSwitches}/${stage.switchGoal}회 · 공중 ${airShifts>0?"완료":"필수"}`;
+    worldObjective.classList.toggle("active",switchReady&&airShifts>0);
+    progress.setAttribute("aria-label",`봉인 조각 ${collectedSigils.size}/${stage.sigils.length}, 세계 전환 ${worldSwitches}/${stage.switchGoal}회 ${switchReady?"완료":"대기"}, 공중 전환 ${airShifts>0?"완료":"필수"}, 체크포인트 ${checkpoint.active?"활성":"대기"}, 압력판 ${switchOn()?"작동":"대기"}, 출구 ${doorOpen()?"개방":"잠김"}`);
     progress.querySelector(".box-objective").classList.toggle("active",checkpoint.active);
     progress.querySelector(".switch-objective").classList.toggle("active",switchOn());
     progress.querySelector(".health-objective").textContent=`생명 ${hearts}/3`;
@@ -333,7 +333,7 @@
   function drawWorld(time){
     const shadow=worldIndex===1;
     const sky=ctx.createLinearGradient(0,0,0,H);
-    if(shadow){sky.addColorStop(0,"#111427");sky.addColorStop(.42,"#272945");sky.addColorStop(.76,"#4d4564");sky.addColorStop(1,"#665a6d")}else{sky.addColorStop(0,"#3f7097");sky.addColorStop(.42,"#87b8c5");sky.addColorStop(.76,"#c4d2b2");sky.addColorStop(1,"#eed4a1")}
+    if(shadow){sky.addColorStop(0,"#111427");sky.addColorStop(.42,"#272945");sky.addColorStop(.76,"#4d4564");sky.addColorStop(1,"#665a6d")}else{sky.addColorStop(0,"#111a28");sky.addColorStop(.42,"#243743");sky.addColorStop(.76,"#4c5653");sky.addColorStop(1,"#8c8066")}
     ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
     if(shadow){
       for(let i=0;i<62;i++){
@@ -481,15 +481,15 @@
     const moving=keys.has("left")||keys.has("right");
     const phase=player.frameTime*13,step=moving?Math.sin(phase)*4:0;
     const bob=(moving?Math.abs(Math.cos(phase))*1.6:Math.sin(time*2.3)*.65)+(player.onGround?0:Math.min(2,Math.abs(player.vy)*.002));
-    const skin=worldIndex===1?"#e6c6a5":"#efcda5",cloth=worldIndex===1?"#434765":"#3f6658";
-    const edge="#222638",leather=worldIndex===1?"#8b7391":"#a66e46";
+    const skin=worldIndex===1?"#b5a9b4":"#c0b7ac",cloth=worldIndex===1?"#171522":"#1b2428";
+    const edge="#090b12",leather=worldIndex===1?"#31263b":"#29251f";
     ctx.save();ctx.globalAlpha=.34;ctx.fillStyle="#10131d";ctx.beginPath();ctx.ellipse(x,H-y+2,19,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
     if(worldIndex===1){
       const aura=ctx.createRadialGradient(x,H-y-29,2,x,H-y-29,42);
       aura.addColorStop(0,"#bca9ff38");aura.addColorStop(1,"#bca9ff00");
       ctx.fillStyle=aura;ctx.fillRect(x-44,H-y-74,88,88);
     }
-    ctx.save();ctx.translate(x,H-y-bob);ctx.scale(face*.82,.82);ctx.translate(-x,-(H-y-bob));
+    ctx.save();ctx.translate(x,H-y-bob);ctx.scale(face*.66,.66);ctx.translate(-x,-(H-y-bob));
     const metal=worldIndex===1?"#b8a8df":"#c5d0c0";
     polygon([[x-14,y+39],[x-25,y+31],[x-29,y+8],[x-20,y-5],[x-12,y+7],[x-8,y+26]],worldIndex===1?"#302b4a":"#29483f");
     polygon([[x-21,y+26],[x-28,y+12],[x-23,y+5],[x-16,y+14]],worldIndex===1?"#776a9d":"#6d987d");
@@ -619,16 +619,18 @@
   function press(key){
     if(key==="world"){
       if(!won){
+        const airborne=worldIndex===0&&(player.y>G+12||performance.now()-lastJumpAt<900);
         worldIndex=1-worldIndex;worldFlash=1;
         worldSwitches++;
         worldsVisited.add(worldName());
         if(worldName()==="그림자"){shadowWorldUnlocked=true;realmStarted=true}
+        if(airborne){airShifts++;player.vy=Math.max(player.vy,JUMP*1.08);spawnBurst(player.x,player.y+20,"#d9c9ff",18)}
         spawnBurst(player.x,player.y+25,worldIndex===1?"#cbb8ff":"#ffe6a3",24);
       }
       updateHud();return;
     }
     if(key==="restart"){resetStage();return}
-    if(key==="jump"){if(player.onGround){player.vy=JUMP;player.onGround=false;spawnBurst(player.x,player.y+2,worldIndex===1?"#cbb8ff":"#e4d3a2",9)}return}
+    if(key==="jump"){if(player.onGround){player.vy=JUMP;player.onGround=false;lastJumpAt=performance.now();spawnBurst(player.x,player.y+2,worldIndex===1?"#cbb8ff":"#e4d3a2",9)}return}
     if(key==="enter"&&won){
       if(finished)stageIndex=0;else stageIndex++;
       resetStage();return;
