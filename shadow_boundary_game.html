@@ -101,7 +101,12 @@
     hazards=s.hazards.map(config=>({x:config.min,direction:1}));
     hearts=3;shadowWorldUnlocked=false;realmStarted=false;worldIndex=0;won=false;finished=false;worldFlash=0;invulnerable=0;particles.length=0;keys.clear();updateHud();
   };
-  const switchOn=()=>Math.abs(box.x-currentStage().switchX)<27&&Math.abs(box.y-(G+18))<3;
+  const switchOn=()=>{
+    const x=currentStage().switchX;
+    if(Math.abs(box.x-x)>=27)return false;
+    const heights=[G,...platforms().filter(([left,right])=>x>=left&&x<=right).map(([, ,top])=>top)];
+    return heights.some(top=>Math.abs(box.y-(top+18))<4);
+  };
   // Every stage must be completed in the shadow world. Returning to reality after
   // pressing Z is intentionally not enough to open the exit.
   const doorOpen=()=>shadowWorldUnlocked&&airShifts>0&&worldSwitches>=currentStage().switchGoal&&worldsVisited.has("그림자")&&allSigilsCollected()&&switchOn()&&worldIndex===1&&worldName()==="그림자";
@@ -475,14 +480,49 @@
     vignette.addColorStop(0,"#00000000");vignette.addColorStop(1,shadow?"#100e2399":"#17202b88");
     ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
   }
+  function drawAnimeRunner(time){
+    if(invulnerable>0&&Math.floor(invulnerable*14)%2===0)return;
+    const x=player.x,y=player.y,face=player.direction,moving=keys.has("left")||keys.has("right");
+    const phase=player.frameTime*14,step=moving?Math.sin(phase)*3.5:0;
+    const bob=(moving?Math.abs(Math.cos(phase))*1.4:Math.sin(time*2.3)*.55)+(player.onGround?0:1.5);
+    const shadow=worldIndex===1,ink=shadow?"#0b0a14":"#0a1015",coat=shadow?"#171326":"#101a20",accent=shadow?"#b8a6ff":"#79a8b2";
+    ctx.save();ctx.globalAlpha=.38;ctx.fillStyle="#05070b";ctx.beginPath();ctx.ellipse(x,H-y+2,15,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    if(shadow){const aura=ctx.createRadialGradient(x,H-y-30,2,x,H-y-30,34);aura.addColorStop(0,"#b6a4ff45");aura.addColorStop(1,"#b6a4ff00");ctx.fillStyle=aura;ctx.fillRect(x-38,H-y-68,76,76)}
+    ctx.save();ctx.translate(x,H-y-bob);ctx.scale(face*.66,.66);ctx.translate(-x,-(H-y-bob));
+    // flowing coat tails
+    polygon([[x-12,y+26],[x-25,y+37+step*.25],[x-22,y+68],[x-10,y+61],[x-3,y+74],[x+1,y+45]],ink);
+    polygon([[x+10,y+27],[x+23,y+38-step*.2],[x+25,y+68],[x+10,y+61],[x+2,y+74],[x-1,y+45]],coat);
+    line(x-18,y+43,x-23,y+61,accent,1.5);line(x+17,y+43,x+22,y+61,accent,1.5);
+    // compact boots and legs
+    line(x-5,y+18+step,x-8,y+2,ink,7);line(x+5,y+18-step,x+8,y+2,ink,7);
+    line(x-7,y+3,x-14,y+2,"#05070b",5);line(x+7,y+3,x+14,y+2,"#05070b",5);
+    // short tactical coat and luminous chest mark
+    polygon([[x-13,y+18],[x-16,y+40],[x-7,y+48],[x,y+43],[x+8,y+48],[x+15,y+40],[x+12,y+18],[x+5,y+13],[x-5,y+13]],coat);
+    line(x,y+15,x,y+43,accent,1.2);polygon([[x-3,y+34],[x,y+27],[x+3,y+34],[x,y+39]],accent);
+    line(x-9,y+40,x-16,y+48,"#07090f",6);line(x+9,y+40,x+16,y+48,"#07090f",6);
+    // scarf and angular shoulders
+    polygon([[x-9,y+18],[x-19,y+21],[x-28,y+16],[x-21,y+28],[x-8,y+25]],ink);
+    polygon([[x+8,y+18],[x+19,y+21],[x+28,y+16],[x+21,y+28],[x+8,y+25]],ink);
+    line(x+8,y+22,x+22,y+11,accent,2);
+    // hood, face and cyan/violet visor
+    circle(x,y+51,15,ink);polygon([[x-15,y+53],[x-10,y+68],[x,y+76],[x+11,y+68],[x+15,y+53],[x+8,y+61],[x-7,y+61]],ink);
+    polygon([[x-11,y+53],[x-7,y+43],[x+5,y+41],[x+12,y+49],[x+9,y+56],[x-2,y+59]],skinTone(shadow));
+    roundedRect(x-10,y+51,21,6,3,shadow?"#bcaaff":"#8ce0e0");
+    ctx.globalAlpha=.75;line(x-5,y+54,x-1,y+54,shadow?"#fff0ff":"#e9ffff",1.5);line(x+2,y+54,x+7,y+53,shadow?"#fff0ff":"#e9ffff",1.5);ctx.globalAlpha=1;
+    // hood crest and blade
+    polygon([[x-8,y+65],[x,y+82],[x+8,y+65],[x+4,y+69],[x,y+66],[x-4,y+69]],coat);
+    line(x+16,y+30,x+27,y+72,shadow?"#d8caff":"#b9e9eb",2);line(x+27,y+72,x+29,y+77,accent,1);
+    ctx.restore();
+  }
+  const skinTone=shadow=>shadow?"#a79eaf":"#b8c1bd";
   function drawPlayer(time){
     if(invulnerable>0&&Math.floor(invulnerable*14)%2===0)return;
     const x=player.x,y=player.y,face=player.direction;
     const moving=keys.has("left")||keys.has("right");
     const phase=player.frameTime*13,step=moving?Math.sin(phase)*4:0;
     const bob=(moving?Math.abs(Math.cos(phase))*1.6:Math.sin(time*2.3)*.65)+(player.onGround?0:Math.min(2,Math.abs(player.vy)*.002));
-    const skin=worldIndex===1?"#b5a9b4":"#c0b7ac",cloth=worldIndex===1?"#171522":"#1b2428";
-    const edge="#090b12",leather=worldIndex===1?"#31263b":"#29251f";
+    const skin=worldIndex===1?"#b5a9b4":"#c0b7ac",cloth=worldIndex===1?"#0b0d14":"#10151a";
+    const edge="#05070b",leather=worldIndex===1?"#201c2c":"#171c22";
     ctx.save();ctx.globalAlpha=.34;ctx.fillStyle="#10131d";ctx.beginPath();ctx.ellipse(x,H-y+2,19,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
     if(worldIndex===1){
       const aura=ctx.createRadialGradient(x,H-y-29,2,x,H-y-29,42);
@@ -545,8 +585,10 @@
     polygon([[x-10,y+55],[x-8,y+63],[x,y+67],[x+9,y+62],[x+11,y+55],[x+5,y+58],[x,y+60],[x-5,y+58]],worldIndex===1?"#403956":"#354a43");
     line(x-7,y+61,x+7,y+61,worldIndex===1?"#b9a2f0":"#d7c77c",1.5);
     circle(x-5,y+62,1.2,"#fff1b3");circle(x+5,y+62,1.2,"#fff1b3");
-    const armor=worldIndex===1?"#66558f":"#3b6658",trim=worldIndex===1?"#cbb9ff":"#f2d58b";
+    const armor=worldIndex===1?"#202033":"#182128",trim=worldIndex===1?"#8f82c9":"#6f9aaa";
     ctx.save();ctx.globalAlpha=.96;
+    polygon([[x-18,y+36],[x-27,y+48],[x-22,y+67],[x-11,y+72],[x-7,y+57]],worldIndex===1?"#11111d":"#0d141a");
+    polygon([[x+18,y+36],[x+27,y+48],[x+22,y+67],[x+11,y+72],[x+7,y+57]],worldIndex===1?"#11111d":"#0d141a");
     polygon([[x-15,y+37],[x-26,y+42],[x-22,y+52],[x-10,y+48]],armor);
     polygon([[x+15,y+37],[x+26,y+42],[x+22,y+52],[x+10,y+48]],armor);
     line(x-21,y+43,x-13,y+48,trim,2);line(x+21,y+43,x+13,y+48,trim,2);
@@ -591,7 +633,7 @@
     }
     line(box.x-8,box.y-4,box.x-3,box.y+2,"#f0d39b",1);
     line(box.x+5,box.y+5,box.x+9,box.y+8,"#fff0c4",1);
-    drawPlayer(performance.now()/1000);
+    drawAnimeRunner(performance.now()/1000);
     drawEffects();
     if(won){
       ctx.fillStyle="#080c16a8";ctx.fillRect(0,0,W,H);
