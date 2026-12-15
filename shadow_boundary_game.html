@@ -64,7 +64,7 @@
       </div>
     </div>
   </div>
-  <p class="hint">현실에서 점프한 뒤 공중에서 Z를 눌러 그림자 발판으로 올라가세요. 공중 전환 없이는 출구를 열 수 없습니다.<br><kbd>←</kbd> <kbd>→</kbd> 이동&nbsp; <kbd>Space</kbd> 점프&nbsp; <kbd>E</kbd> 상자 밀기&nbsp; <kbd>Z</kbd> 세계 전환&nbsp; <kbd>R</kbd> 재시작</p>
+  <p class="hint">현실에서 점프한 뒤 공중에서 Z를 눌러 그림자 발판으로 올라가세요. 봉인 조각을 전부 모으면 전환 횟수가 부족해도 출구가 열립니다.<br><kbd>←</kbd> <kbd>→</kbd> 이동&nbsp; <kbd>Space</kbd> 점프&nbsp; <kbd>E</kbd> 상자 밀기&nbsp; <kbd>Z</kbd> 세계 전환&nbsp; <kbd>R</kbd> 재시작</p>
   <div class="controls" aria-label="터치 조작">
     <button data-key="left" aria-label="왼쪽 이동">←</button>
     <button data-key="right" aria-label="오른쪽 이동">→</button>
@@ -79,9 +79,9 @@
 (() => {
   const W=800,H=450,G=58,GRAVITY=1500,SPEED=250,JUMP=560;
   const stages=[
-    {name:"경계의 문",boxX:340,switchX:600,switchGoal:3,exitWorld:"그림자",doorX:720,doorY:370,checkpoint:{x:420,y:255,world:"현실"},hazards:[{world:"그림자",min:555,max:680,y:342,speed:72},{world:"그림자",min:300,max:445,y:207,speed:54}],sigils:[{x:210,y:154,world:"현실"},{x:475,y:284,world:"현실"},{x:610,y:350,world:"그림자"}],platforms:{현실:[[38,96,92],[110,280,125],[300,375,185],[390,560,255],[570,650,300],[658,710,345]],그림자:[[250,420,190],[420,457,222],[445,510,245],[500,535,285],[530,700,320],[660,780,370]]}},
-    {name:"엇갈린 발판",boxX:390,switchX:630,switchGoal:5,exitWorld:"그림자",doorX:730,doorY:375,checkpoint:{x:475,y:260,world:"그림자"},hazards:[{world:"현실",min:585,max:690,y:347,speed:84},{world:"그림자",min:300,max:420,y:165,speed:68}],sigilOrder:[0,1,2],sigils:[{x:205,y:158,world:"그림자"},{x:470,y:284,world:"그림자"},{x:625,y:355,world:"현실"}],platforms:{현실:[[270,440,195],[458,535,255],[490,545,290],[550,720,325],[620,685,350],[680,790,375]],그림자:[[130,300,130],[305,350,165],[320,395,195],[410,580,260],[590,660,310]]}},
-    {name:"마지막 경계",boxX:270,switchX:615,switchGoal:7,exitWorld:"그림자",doorX:730,doorY:375,checkpoint:{x:480,y:260,world:"현실"},hazards:[{world:"그림자",min:560,max:690,y:347,speed:96},{world:"현실",min:300,max:430,y:197,speed:76}],sigilOrder:[0,1,2],sigils:[{x:205,y:158,world:"현실"},{x:480,y:284,world:"현실"},{x:615,y:355,world:"그림자"}],platforms:{현실:[[115,290,130],[302,370,195],[395,570,260],[580,650,320],[660,720,350]],그림자:[[260,435,195],[430,475,225],[450,520,260],[505,550,290],[540,710,325],[670,790,375]]}}
+    {name:"경계의 문",boxX:340,switchX:600,switchGoal:3,exitWorld:"그림자",doorX:720,doorY:370,checkpoint:{x:420,y:255,world:"현실"},hazards:[{world:"그림자",min:555,max:680,y:342,speed:72},{world:"그림자",min:300,max:445,y:207,speed:54},{world:"현실",min:330,max:430,y:208,speed:62}],movingPlatforms:[{world:"현실",x:455,y:335,width:76,range:38,speed:1.15,phase:0}],sigils:[{x:210,y:154,world:"현실"},{x:455,y:365,world:"현실"},{x:610,y:350,world:"그림자"}],platforms:{현실:[[38,96,92],[110,280,125],[300,375,185],[390,560,255],[570,650,300],[658,710,345]],그림자:[[250,420,190],[420,457,222],[445,510,245],[500,535,285],[530,700,320],[660,780,370]]}},
+    {name:"엇갈린 발판",boxX:390,switchX:630,switchGoal:5,exitWorld:"그림자",doorX:730,doorY:375,checkpoint:{x:475,y:260,world:"그림자"},hazards:[{world:"현실",min:585,max:690,y:347,speed:84},{world:"그림자",min:300,max:420,y:165,speed:68},{world:"그림자",min:500,max:620,y:342,speed:92}],movingPlatforms:[{world:"그림자",x:365,y:225,width:68,range:42,speed:1.4,phase:1.4},{world:"현실",x:540,y:382,width:60,range:28,speed:1.05,phase:2}],sigilOrder:[0,1,2],sigils:[{x:205,y:158,world:"그림자"},{x:365,y:255,world:"그림자"},{x:625,y:355,world:"현실"}],platforms:{현실:[[270,440,195],[458,535,255],[490,545,290],[550,720,325],[620,685,350],[680,790,375]],그림자:[[130,300,130],[305,350,165],[320,395,195],[410,580,260],[590,660,310]]}},
+    {name:"마지막 경계",boxX:270,switchX:615,switchGoal:7,exitWorld:"그림자",doorX:730,doorY:375,checkpoint:{x:480,y:260,world:"현실"},hazards:[{world:"그림자",min:560,max:690,y:347,speed:96},{world:"현실",min:300,max:430,y:197,speed:76},{world:"현실",min:465,max:590,y:300,speed:88}],movingPlatforms:[{world:"현실",x:355,y:235,width:72,range:46,speed:1.3,phase:.6},{world:"그림자",x:500,y:350,width:58,range:34,speed:1.6,phase:2.2}],sigilOrder:[0,1,2],sigils:[{x:205,y:158,world:"현실"},{x:355,y:265,world:"현실"},{x:615,y:355,world:"그림자"}],platforms:{현실:[[115,290,130],[302,370,195],[395,570,260],[580,650,320],[660,720,350]],그림자:[[260,435,195],[430,475,225],[450,520,260],[505,550,290],[540,710,325],[670,790,375]]}}
   ];
   const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
   const worldBadge=document.getElementById("worldBadge"),worldNameLabel=document.getElementById("worldName");
@@ -91,7 +91,14 @@
   let player,box,collectedSigils,nextSigilIndex,checkpoint,hazards,worldsVisited,worldSwitches,airShifts,lastJumpAt,shadowWorldUnlocked,realmStarted,hearts;
   const worldName=()=>worldIndex===0?"현실":"그림자";
   const currentStage=()=>stages[stageIndex];
-  const platforms=()=>currentStage().platforms[worldName()];
+  const movingPlatformRects=()=>{
+    const t=performance.now()/1000;
+    return (currentStage().movingPlatforms||[]).filter(p=>p.world===worldName()).map(p=>{
+      const center=p.x+Math.sin(t*p.speed+p.phase)*p.range;
+      return [center-p.width/2,center+p.width/2,p.y];
+    });
+  };
+  const platforms=()=>[...currentStage().platforms[worldName()],...movingPlatformRects()];
   const allSigilsCollected=()=>collectedSigils.size===currentStage().sigils.length;
   const resetStage=()=>{
     const s=currentStage();
@@ -109,7 +116,7 @@
   };
   // Every stage must be completed in the shadow world. Returning to reality after
   // pressing Z is intentionally not enough to open the exit.
-  const doorOpen=()=>shadowWorldUnlocked&&airShifts>0&&worldSwitches>=currentStage().switchGoal&&worldsVisited.has("그림자")&&allSigilsCollected()&&switchOn()&&worldIndex===1&&worldName()==="그림자";
+  const doorOpen=()=>shadowWorldUnlocked&&airShifts>0&&worldsVisited.has("그림자")&&allSigilsCollected()&&switchOn()&&worldIndex===1&&worldName()==="그림자";
   const updateHud=()=>{
     worldBadge.classList.toggle("shadow",worldIndex===1);
     worldBadge.setAttribute("aria-label",`${worldName()} 세계`);
@@ -120,10 +127,10 @@
     sigilLabel.textContent=`봉인 조각 ${collectedSigils.size}/${currentStage().sigils.length}`;
     sigilLabel.classList.toggle("active",allSigilsCollected());
     const worldObjective=progress.querySelector(".world-objective");
-    const stage=currentStage(),switchReady=worldSwitches>=stage.switchGoal&&worldsVisited.size===2;
-    worldObjective.textContent=`세계 전환 ${worldSwitches}/${stage.switchGoal}회 · 공중 ${airShifts>0?"완료":"필수"}`;
-    worldObjective.classList.toggle("active",switchReady&&airShifts>0);
-    progress.setAttribute("aria-label",`봉인 조각 ${collectedSigils.size}/${stage.sigils.length}, 세계 전환 ${worldSwitches}/${stage.switchGoal}회 ${switchReady?"완료":"대기"}, 공중 전환 ${airShifts>0?"완료":"필수"}, 체크포인트 ${checkpoint.active?"활성":"대기"}, 압력판 ${switchOn()?"작동":"대기"}, 출구 ${doorOpen()?"개방":"잠김"}`);
+    const stage=currentStage();
+    worldObjective.textContent=`세계 전환 ${worldSwitches}/${stage.switchGoal}회 · 조각 ${allSigilsCollected()?"완료":"수집 중"}`;
+    worldObjective.classList.toggle("active",allSigilsCollected()&&airShifts>0);
+    progress.setAttribute("aria-label",`봉인 조각 ${collectedSigils.size}/${stage.sigils.length}, 세계 전환 ${worldSwitches}/${stage.switchGoal}회, 조각 ${allSigilsCollected()?"완료":"수집 중"}, 공중 전환 ${airShifts>0?"완료":"필수"}, 체크포인트 ${checkpoint.active?"활성":"대기"}, 압력판 ${switchOn()?"작동":"대기"}, 출구 ${doorOpen()?"개방":"잠김"}`);
     progress.querySelector(".box-objective").classList.toggle("active",checkpoint.active);
     progress.querySelector(".switch-objective").classList.toggle("active",switchOn());
     progress.querySelector(".health-objective").textContent=`생명 ${hearts}/3`;
@@ -449,6 +456,13 @@
         }
       }
     }
+    for(const [left,right,top] of movingPlatformRects()){
+      ctx.save();ctx.shadowColor=shadow?"#bca8ff":"#86d8d0";ctx.shadowBlur=14;
+      roundedRect(left,top-9,right-left,9,4,shadow?"#56477d":"#315c5c");ctx.restore();
+      rect(left+3,top-6,right-3,top-2,shadow?"#a88fe4":"#72c6bd");
+      line(left+8,top-2,right-8,top-2,shadow?"#ded1ff":"#c2fff1",1);
+      circle(left+10,top+2,1.7,shadow?"#e1d7ff":"#d8fff7");circle(right-10,top+2,1.7,shadow?"#e1d7ff":"#d8fff7");
+    }
     drawCheckpoint();
     drawSigils(time);
     drawHazard(time);
@@ -479,6 +493,40 @@
     const vignette=ctx.createRadialGradient(W/2,H/2,120,W/2,H/2,490);
     vignette.addColorStop(0,"#00000000");vignette.addColorStop(1,shadow?"#100e2399":"#17202b88");
     ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+  }
+  function drawAnimeOccultist(time){
+    if(invulnerable>0&&Math.floor(invulnerable*14)%2===0)return;
+    const x=player.x,y=player.y,face=player.direction,moving=keys.has("left")||keys.has("right");
+    const step=moving?Math.sin(player.frameTime*15)*3:0,shadow=worldIndex===1;
+    const hair=shadow?"#242039":"#10191d",uniform=shadow?"#141221":"#0b151a",rim=shadow?"#a996e9":"#78c8c2";
+    ctx.save();ctx.globalAlpha=.35;ctx.fillStyle="#05070b";ctx.beginPath();ctx.ellipse(x,H-y+2,14,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    if(shadow){const aura=ctx.createRadialGradient(x,H-y-32,2,x,H-y-32,35);aura.addColorStop(0,"#c3afff48");aura.addColorStop(1,"#c3afff00");ctx.fillStyle=aura;ctx.fillRect(x-40,H-y-74,80,80)}
+    ctx.save();ctx.translate(x,H-y);ctx.scale(face*.66,.66);ctx.translate(-x,-(H-y));
+    // long twin-tail silhouette and floating ribbon
+    polygon([[x-10,y+45],[x-23,y+58],[x-25,y+25],[x-17,y+9],[x-9,y+21]],hair);
+    polygon([[x+10,y+45],[x+23,y+58],[x+25,y+25],[x+17,y+9],[x+9,y+21]],hair);
+    line(x-20,y+39,x-30,y+21,rim,2);line(x+20,y+39,x+30,y+21,rim,2);
+    // boots and pleated skirt
+    line(x-5,y+18+step,x-8,y+3,uniform,7);line(x+5,y+18-step,x+8,y+3,uniform,7);
+    line(x-8,y+4,x-15,y+3,"#05070b",5);line(x+8,y+4,x+15,y+3,"#05070b",5);
+    polygon([[x-14,y+16],[x-21,y+37],[x-10,y+41],[x-4,y+34],[x,y+43],[x+5,y+34],[x+11,y+41],[x+21,y+37],[x+14,y+16]],uniform);
+    for(let i=-2;i<=2;i++)line(x+i*6,y+20,x+i*7,y+37,rim,1);
+    // fitted jacket, sailor collar and red-violet ribbon
+    roundedRect(x-13,y+34,26,23,6,uniform);polygon([[x-12,y+50],[x,y+41],[x+12,y+50],[x+6,y+55],[x,y+49],[x-6,y+55]],rim);
+    polygon([[x-7,y+48],[x,y+42],[x+7,y+48],[x+4,y+51],[x,y+47],[x-4,y+51]],"#0a0b12");
+    polygon([[x-4,y+38],[x,y+29],[x+4,y+38],[x+8,y+34],[x+2,y+43],[x,y+40],[x-2,y+43],[x-8,y+34]],shadow?"#8d60b2":"#b84f72");
+    line(x-13,y+39,x-23,y+47,"#07090f",5);line(x+13,y+39,x+23,y+47,"#07090f",5);
+    // anime face, bangs, luminous eyes and hair ornaments
+    circle(x,y+67,15,hair);polygon([[x-14,y+64],[x-10,y+49],[x,y+44],[x+11,y+50],[x+14,y+64],[x+7,y+57],[x+3,y+65],[x-2,y+56],[x-8,y+65]],hair);
+    polygon([[x-10,y+62],[x-7,y+52],[x+4,y+50],[x+11,y+58],[x+8,y+68],[x-3,y+70]],shadow?"#c6b5c8":"#c4d0c8");
+    polygon([[x-9,y+63],[x-4,y+57],[x,y+63],[x+3,y+53],[x+9,y+61],[x+7,y+67],[x-4,y+68]],hair);
+    line(x-7,y+61,x-2,y+61,rim,1.5);line(x+3,y+61,x+8,y+60,rim,1.5);
+    circle(x-3,y+60,1.6,shadow?"#e4d5ff":"#bafff5");circle(x+5,y+60,1.6,shadow?"#e4d5ff":"#bafff5");
+    // charm staff and orbiting sigil
+    line(x+16,y+6,x+18,y+77,"#161522",3);line(x+16,y+7,x+18,y+77,rim,1);
+    ctx.save();ctx.shadowColor=rim;ctx.shadowBlur=9;circle(x+18,y+81,5,rim);ctx.restore();
+    ctx.save();ctx.translate(x-25,H-y-70);ctx.rotate(time*1.8);ctx.strokeStyle=rim;ctx.lineWidth=1.5;ctx.strokeRect(-5,-5,10,10);ctx.restore();
+    ctx.restore();
   }
   function drawAnimeRunner(time){
     if(invulnerable>0&&Math.floor(invulnerable*14)%2===0)return;
@@ -633,7 +681,7 @@
     }
     line(box.x-8,box.y-4,box.x-3,box.y+2,"#f0d39b",1);
     line(box.x+5,box.y+5,box.x+9,box.y+8,"#fff0c4",1);
-    drawAnimeRunner(performance.now()/1000);
+    drawAnimeOccultist(performance.now()/1000);
     drawEffects();
     if(won){
       ctx.fillStyle="#080c16a8";ctx.fillRect(0,0,W,H);
