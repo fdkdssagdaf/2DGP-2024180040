@@ -5,23 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>그림자 경계 | 플레이</title>
   <style>
-    :root{color-scheme:dark;font-family:"Malgun Gothic",system-ui,sans-serif;background:#080d18;color:#e5e7eb}
+    :root{color-scheme:dark;font-family:"Malgun Gothic",system-ui,sans-serif;background:#050712;color:#e5e7eb}
     *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#1b2940 0%,#0d1422 45%,#080d18 100%);display:grid;place-items:center;padding:28px 20px}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#263c60 0%,#10182b 42%,#050712 100%);display:grid;place-items:center;padding:28px 20px}
     main{width:min(100%,960px)}
     header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 2px 14px}
     .brand{display:flex;align-items:center;gap:12px}
-    .brand-mark{display:grid;place-items:center;width:42px;height:42px;border:1px solid #53627a;border-radius:13px;background:linear-gradient(145deg,#283852,#121c2c);color:#e9d39b;font-size:21px;box-shadow:inset 0 1px #ffffff18,0 6px 20px #0004}
-    .eyebrow{margin:0 0 3px;color:#99aac2;font-size:10px;font-weight:800;letter-spacing:.2em}
-    h1{margin:0;color:#f5f2e9;font-size:20px;letter-spacing:.02em}
-    .world-pill{display:flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid #475569;border-radius:999px;background:#101a29;color:#e7dfc8;font-size:12px;font-weight:700;letter-spacing:.04em}
+    .brand-mark{display:grid;place-items:center;width:46px;height:46px;border:1px solid #8c7ec1;border-radius:15px;background:conic-gradient(from 210deg,#293b68,#171933,#665c9d,#1b2948);color:#f6d98e;font-size:23px;box-shadow:inset 0 1px #ffffff30,0 0 24px #6f63bd55,0 8px 24px #0006}
+    .eyebrow{margin:0 0 3px;color:#a5b9d6;font-size:10px;font-weight:800;letter-spacing:.24em}
+    h1{margin:0;color:#fffaf0;font-size:22px;letter-spacing:.06em;text-shadow:0 2px 14px #a594ff55}
+    .world-pill{display:flex;align-items:center;gap:9px;padding:10px 15px;border:1px solid #64769c;border-radius:999px;background:#0d1628cc;color:#f0e8d0;font-size:12px;font-weight:700;letter-spacing:.06em;box-shadow:inset 0 1px #ffffff18,0 5px 20px #0004}
     .world-dot{width:9px;height:9px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 14px #ffe9a8aa}
     .world-pill.shadow{border-color:#766ba4;color:#e3ddff;background:#19172c}
     .world-pill.shadow .world-dot{background:#c9b8ff;box-shadow:0 0 14px #b6a2ffbb}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-    .frame{overflow:hidden;border:1px solid #41516a;border-radius:15px;background:#111827;box-shadow:0 28px 80px #0008,inset 0 1px #ffffff12}
+    .frame{overflow:hidden;border:1px solid #62739b;border-radius:17px;background:#0b1020;box-shadow:0 32px 100px #000b,0 0 36px #7d6bd222,inset 0 1px #ffffff18}
     canvas{display:block;width:100%;height:auto;outline:none;touch-action:none}
-    .status{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid #28364b;background:linear-gradient(180deg,#131e2e,#101827)}
+    .status{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 18px;border-top:1px solid #344667;background:linear-gradient(180deg,#182540,#0d1425)}
     .stage-name{color:#f1eee5;font-size:13px;font-weight:800;letter-spacing:.02em}
     .stage-count{margin-left:7px;color:#8192a9;font-size:11px;font-weight:600}
     .objectives{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
@@ -30,13 +30,13 @@
     .objective.active{border-color:#387c70;background:#17302f;color:#a6f2d6}
     .objective.active::before{background:#82f2bf;box-shadow:0 0 9px #82f2bf}
     .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0 0}
-    button{width:46px;height:42px;padding:7px;border:1px solid #3c4c63;border-radius:10px;background:linear-gradient(180deg,#1d2b40,#131e2f);color:#e7edf5;font:700 18px system-ui,sans-serif;cursor:pointer;touch-action:none;box-shadow:inset 0 1px #ffffff0b,0 3px 8px #0003;transition:background .15s,border-color .15s,transform .15s}
+    button{width:46px;height:42px;padding:7px;border:1px solid #4b5f85;border-radius:11px;background:linear-gradient(180deg,#25385a,#121a32);color:#e7edf5;font:700 18px system-ui,sans-serif;cursor:pointer;touch-action:none;box-shadow:inset 0 1px #ffffff12,0 4px 12px #0005;transition:background .15s,border-color .15s,transform .15s}
     button:hover{border-color:#7188a6;background:#273a55}
     button:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
     button:active{transform:translateY(1px);background:#31517d}
     button[data-key="world"]{margin-left:8px;color:#d4c8ff}
     button[data-key="restart"]{margin-left:8px;color:#f1d49a}
-    .hint{margin:11px 0 0;color:#7f8da2;text-align:center;font-size:11px;letter-spacing:.02em}
+    .hint{margin:11px 0 0;color:#9aa9c3;text-align:center;font-size:11px;letter-spacing:.03em}
     kbd{padding:2px 5px;border:1px solid #43516a;border-radius:4px;background:#131e2d;color:#c5d0df;font:inherit}
     @media(max-width:600px){body{padding:14px 10px}.brand-mark{width:36px;height:36px}.eyebrow{font-size:9px}h1{font-size:17px}.world-pill{padding:8px 10px;font-size:10px}.status{align-items:flex-start;flex-direction:column;padding:11px 12px}.objectives{justify-content:flex-start}.objective{padding:5px 7px;font-size:9px}.hint{font-size:10px}}
   </style>
@@ -517,6 +517,9 @@
     polygon([[x-9,y+50],[x-11,y+57],[x-5,y+54],[x+4,y+54],[x+9,y+58],[x+8,y+49],[x+2,y+52],[x-4,y+51]],"#252735");
     polygon([[x-10,y+51],[x-9,y+58],[x-4,y+56],[x+4,y+56],[x+8,y+59],[x+7,y+51],[x+2,y+54],[x-3,y+53]],worldIndex===1?"#7d6a8c":"#483a35");
     line(x+face*9,y+53,x+face*12,y+49,"#e6c188",2);
+    polygon([[x-10,y+55],[x-8,y+63],[x,y+67],[x+9,y+62],[x+11,y+55],[x+5,y+58],[x,y+60],[x-5,y+58]],worldIndex===1?"#403956":"#354a43");
+    line(x-7,y+61,x+7,y+61,worldIndex===1?"#b9a2f0":"#d7c77c",1.5);
+    circle(x-5,y+62,1.2,"#fff1b3");circle(x+5,y+62,1.2,"#fff1b3");
     ctx.restore();
   }
   function drawEffects(){
